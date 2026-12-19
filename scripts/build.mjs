@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as si from 'simple-icons';
+import { timelineText } from '../src/timeline.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const r = (...p) => path.join(root, ...p);
@@ -121,6 +122,11 @@ html = html
   .replace('<!--CONNECT_GRID-->', connectGrid())
   .replace('<!--GAMES-->', games())
   .replaceAll('__V__', version);
+// Write today's move/grade/year text into the page so it is right even before JavaScript runs.
+const t = timelineText(new Date());
+html = html
+  .replace(/(<span data-t="([\w-]+)">)[^<]*(<\/span>)/g, (m, open, key, close) => (key in t ? open + t[key] + close : m))
+  .replace(/(<meta name="description" content="[^"]*?)\ban? \w+-grade\b/, (m, head) => head + t['grade-a']);
 fs.writeFileSync(r('index.html'), html);
 
 const kb = (f) => (fs.statSync(f).size / 1024).toFixed(1) + ' KB';

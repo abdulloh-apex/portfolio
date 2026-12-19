@@ -3,6 +3,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { initBirthday } from './birthday.js';
+import { applyTimeline } from './timeline.mjs';
+
+// Move date, time in the US, grade and year: filled before any text is split for animation.
+applyTimeline();
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 

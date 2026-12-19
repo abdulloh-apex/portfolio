@@ -927,3 +927,26 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   .medal-shine, .medal-thumb i, .spark { display: none; }
 }
+
+/* Cyber security focus areas (About "Studies" step and the Cyber security panel) */
+.focus-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.focus-tags > span {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 15px 8px 12px; border-radius: 999px;
+  font-size: 13.5px; line-height: 1.2; letter-spacing: 0.01em; color: var(--blue-hi);
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, rgba(111, 151, 242, 0.12), rgba(111, 151, 242, 0.03));
+  box-shadow: inset 0 1px 0 rgba(201, 216, 251, 0.08);
+}
+.focus-tags > span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--blue-soft); box-shadow: 0 0 10px var(--blue); }
+.focus-tags--panel { margin-top: 6px; }
+.focus-tags--panel > span { font-size: 13px; padding: 7px 13px 7px 11px; }
+.about.is-pin .about-steps > p .focus-tags > span {
+  opacity: 0; transform: translateY(12px) scale(0.96);
+  transition: opacity 0.5s var(--ease), transform 0.7s var(--ease);
+}
+.about.is-pin .about-steps > p.is-active .focus-tags > span {
+  opacity: 1; transform: none; transition-delay: calc(0.35s + var(--i, 0) * 0.09s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .about.is-pin .about-steps > p .focus-tags > span { transition: none; }
+}
