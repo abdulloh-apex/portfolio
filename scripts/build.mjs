@@ -79,7 +79,7 @@ function games() {
   const cards = GAMES.map(gameCard).join('\n      ');
   const n = String(GAMES.length).padStart(2, '0');
   return `<div class="games-strip">
-    <div class="wrap strip-head">
+    <div class="wrap strip-head" data-reveal>
       <p class="strip-hint"><span class="hint-scroll">Keep scrolling to move through every game</span><span class="hint-swipe">Swipe to see every game</span></p>
       <p class="strip-count" aria-hidden="true"><span class="strip-now">01</span> / ${n}</p>
     </div>

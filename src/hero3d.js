@@ -340,6 +340,11 @@ export function initHero(canvas, { box = null, onReady, reducedMotion = false, g
   let frames = 0, slowFrames = 0, degraded = false, ready = false;
   const easeOut = (x) => 1 - Math.pow(1 - x, 3);
   let progress = 0;
+  // Reduce motion: play a calm version (short fade-in, slow sway, slowly turning rings)
+  // instead of freezing the emblem. Follows the system setting live.
+  let calm = reducedMotion;
+  const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  calmQuery.addEventListener?.('change', (e) => { calm = e.matches; });
 
   function frame(now) {
     requestAnimationFrame(frame);
@@ -347,12 +352,14 @@ export function initHero(canvas, { box = null, onReady, reducedMotion = false, g
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const t = (now - start) / 1000;
-    const intro = reducedMotion ? 1 : easeOut(MathUtils.clamp((t - 0.15) / 2.4, 0, 1));
+    const intro = easeOut(MathUtils.clamp((t - 0.15) / (calm ? 1.1 : 2.4), 0, 1));
     // Scroll progress through the hero: 0 at rest, 1 when the hero has been read and is leaving.
     const p = getProgress ? MathUtils.clamp(getProgress(), 0, 1) : MathUtils.clamp(scrollY / Math.max(1, height), 0, 1);
-    const motion = reducedMotion ? 0 : 1;
+    const amp = calm ? 0.35 : 1; // how far the emblem sways
+    const tm = calm ? t * 0.55 : t; // how fast everything drifts
+    const follow = calm ? 0 : 1; // pointer/tilt parallax and the scroll fly-away
     progress += (p - progress) * Math.min(1, dt * 5);
-    const sp = motion * progress;
+    const sp = follow * progress;
     const eased = sp * sp * (3 - 2 * sp);
     const fade = 1 - MathUtils.smoothstep(sp, 0.45, 1) * 0.88;
 
@@ -360,18 +367,18 @@ export function initHero(canvas, { box = null, onReady, reducedMotion = false, g
     look.y += (target.y - look.y) * Math.min(1, dt * 2.4);
 
     // On scroll the emblem turns, comes toward the viewer, then drifts up and away.
-    emblem.rotation.y = motion * (Math.sin(t * 0.32) * 0.42 * (1 - eased * 0.6) + look.x * 0.32 + eased * 2.6) + (1 - intro) * -0.9;
-    emblem.rotation.x = motion * (Math.sin(t * 0.23) * 0.06 + look.y * 0.18 - eased * 0.42);
-    emblem.rotation.z = motion * (Math.sin(t * 0.17) * 0.025 + eased * 0.12);
+    emblem.rotation.y = amp * Math.sin(tm * 0.32) * 0.42 * (1 - eased * 0.6) + follow * look.x * 0.32 + eased * 2.6 + (1 - intro) * (calm ? -0.25 : -0.9);
+    emblem.rotation.x = amp * Math.sin(tm * 0.23) * 0.06 + follow * look.y * 0.18 - eased * 0.42;
+    emblem.rotation.z = amp * Math.sin(tm * 0.17) * 0.025 + eased * 0.12;
     emblem.position.x = emblemX * (1 - eased * 0.5) + eased * 0.35;
-    emblem.position.y = emblemY + motion * Math.sin(t * 0.6) * 0.06 + eased * eased * 1.9;
+    emblem.position.y = emblemY + amp * Math.sin(tm * 0.6) * 0.06 + eased * eased * 1.9;
     emblem.position.z = eased * 1.7;
     emblem.scale.setScalar(emblemScale * (0.86 + 0.14 * intro));
-    rings.rotation.y = motion * t * 0.12 + eased * 1.4;
-    rings.rotation.z = motion * Math.sin(t * 0.1) * 0.2;
+    rings.rotation.y = tm * 0.12 + eased * 1.4;
+    rings.rotation.z = amp * Math.sin(tm * 0.1) * 0.2;
 
-    camera.position.x = look.x * 0.28 * motion;
-    camera.position.y = -look.y * 0.18 * motion;
+    camera.position.x = look.x * 0.28 * follow;
+    camera.position.y = -look.y * 0.18 * follow;
     camera.lookAt(0, 0, 0);
 
     renderer.toneMappingExposure = (0.05 + exposure * intro) * (0.35 + 0.65 * fade);
@@ -385,11 +392,11 @@ export function initHero(canvas, { box = null, onReady, reducedMotion = false, g
     smokeFront.position.y = eased * -0.4;
     embers.position.y = eased * 2.6;
     embers.position.z = eased * 1.2;
-    smokeBack.material.uniforms.uTime.value = t * motion + 10;
-    smokeFront.material.uniforms.uTime.value = t * motion + 40;
+    smokeBack.material.uniforms.uTime.value = tm + 10;
+    smokeFront.material.uniforms.uTime.value = tm + 40;
     smokeBack.material.uniforms.uIntensity.value = 0.62 * intro * fade;
     smokeFront.material.uniforms.uIntensity.value = 0.26 * intro * (1 - eased);
-    embers.material.uniforms.uTime.value = t * motion + 5;
+    embers.material.uniforms.uTime.value = tm + 5;
     embers.material.uniforms.uFade.value = intro * (0.4 + 0.6 * fade);
     embers.rotation.y = look.x * 0.05;
 

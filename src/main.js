@@ -133,30 +133,43 @@ initBirthday({ reduced });
 /* Counters ------------------------------------------------------------ */
 function countUp(el, delay = 0) {
   const end = Number(el.dataset.count);
-  if (reduced || !Number.isFinite(end)) return;
+  if (!Number.isFinite(end)) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const o = { v: 0 };
   el.textContent = '0';
   gsap.to(o, {
-    v: end, duration: end > 20 ? 1.8 : 1.1, delay, ease: 'power2.out',
+    v: end, duration: calm ? 0.8 : end > 20 ? 1.8 : 1.1, delay, ease: 'power2.out',
     onUpdate: () => { el.textContent = String(Math.round(o.v)); },
   });
 }
 function counters() {
   $$('[data-count]').forEach((el) => {
     if (el.closest('.medal-card')) return;
-    ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => countUp(el) });
+    ScrollTrigger.create({ trigger: el, start: 'clamp(top 90%)', once: true, onEnter: () => countUp(el) });
   });
 }
 
 /* Intro --------------------------------------------------------------- */
-const introState = { done: reduced, onDone: null };
+const introState = { done: false, onDone: null };
 function intro() {
   const first = $('.name-first');
   const last = $('.name-last');
   const pieces = $$('.hero-cta, .hero-intro, .hero-social, .medal-card, .hero-line, .scroll-cue');
-  if (reduced) { root.classList.remove('is-loading'); return null; }
   const a = SplitText.create(first, { type: 'chars', mask: 'chars' });
   const b = SplitText.create(last, { type: 'chars', mask: 'chars' });
+  const finish = () => { introState.done = true; introState.onDone?.(); };
+  if (reduced) {
+    // Reduce motion: the same sequence as a short, gentle fade. Letters appear one by one; nothing slides.
+    gsap.set([framePath, header, ...a.chars, ...b.chars, ...pieces], { autoAlpha: 0 });
+    root.classList.remove('is-loading');
+    gsap.timeline({ defaults: { ease: 'power1.out' }, onComplete: finish })
+      .to(framePath, { autoAlpha: 1, duration: 0.9 }, 0)
+      .to(a.chars, { autoAlpha: 1, duration: 0.45, stagger: 0.04 }, 0.1)
+      .to(b.chars, { autoAlpha: 1, duration: 0.45, stagger: 0.035 }, 0.3)
+      .to([header, ...pieces], { autoAlpha: 1, duration: 0.6, stagger: 0.05 }, 0.55)
+      .add(() => $$('.medal-card [data-count]').forEach((el) => countUp(el)), 0.6);
+    return { a, b };
+  }
   const len = framePath.getTotalLength();
   gsap.set(framePath, { strokeDasharray: len, strokeDashoffset: len });
   gsap.set([...a.chars, ...b.chars], { yPercent: 115 });
@@ -166,7 +179,7 @@ function intro() {
 
   gsap.timeline({
     defaults: { ease: 'power3.out' },
-    onComplete: () => { introState.done = true; introState.onDone?.(); },
+    onComplete: finish,
   })
     .to(framePath, { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut' }, 0)
     .to(a.chars, { yPercent: 0, duration: 1.3, stagger: 0.045, ease: 'expo.out' }, 0.35)
@@ -346,25 +359,28 @@ function gamesStrip(pin, animate) {
 }
 
 /* Reveals ----------------------------------------------------------------- */
-function reveals() {
+function reveals(calm = false) {
+  const rise = calm ? 0 : 30; // reduce motion: fade only, no slide
+  const dur = calm ? 0.7 : 1.2;
   $$('[data-reveal]').forEach((el) => {
-    gsap.fromTo(el, { y: 30, autoAlpha: 0 }, {
-      y: 0, autoAlpha: 1, duration: 1.2, ease: 'power3.out',
-      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+    gsap.fromTo(el, { y: rise, autoAlpha: 0 }, {
+      y: 0, autoAlpha: 1, duration: dur, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'clamp(top 90%)', once: true },
     });
   });
   $$('[data-reveal-group]').forEach((g) => {
     if (g.closest('.is-pin')) return;
-    gsap.fromTo(g.children, { y: 30, autoAlpha: 0 }, {
-      y: 0, autoAlpha: 1, duration: 1.1, ease: 'power3.out', stagger: 0.1,
-      scrollTrigger: { trigger: g, start: 'top 85%', once: true },
+    gsap.fromTo(g.children, { y: rise, autoAlpha: 0 }, {
+      y: 0, autoAlpha: 1, duration: dur, ease: 'power3.out', stagger: calm ? 0.06 : 0.1,
+      scrollTrigger: { trigger: g, start: 'clamp(top 88%)', once: true },
     });
   });
-  const cards = $$('.link-card');
-  gsap.set(cards, { y: 40, autoAlpha: 0 });
+  // Cards arrive in small batches as they enter, a few at a time.
+  const cards = $$(calm ? '.link-card, .games-track .game' : '.link-card');
+  gsap.set(cards, { y: calm ? 0 : 40, autoAlpha: 0 });
   ScrollTrigger.batch(cards, {
-    start: 'top 92%', once: true,
-    onEnter: (els) => gsap.to(els, { y: 0, autoAlpha: 1, duration: 1.1, ease: 'power3.out', stagger: 0.08, overwrite: 'auto' }),
+    start: 'clamp(top 94%)', once: true,
+    onEnter: (els) => gsap.to(els, { y: 0, autoAlpha: 1, duration: calm ? 0.6 : 1.1, ease: 'power3.out', stagger: calm ? 0.05 : 0.08, overwrite: 'auto' }),
   });
 }
 
@@ -635,6 +651,8 @@ ready.then(() => {
     const undo = [];
     if (reduce) {
       undo.push(gamesStrip(false, false));
+      reveals(true);
+      counters();
     } else {
       // Pins first, top to bottom, so every later trigger measures the final layout.
       undo.push(heroScroll(split, big));
