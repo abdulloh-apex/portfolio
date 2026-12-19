@@ -24,17 +24,17 @@ const SOCIAL = [
 
 const HUB = 'https://abdulloh-apex.github.io/rivals/';
 const GAMES = [
-  { id: 'rift', size: 'xl', name: 'Rift Rush', genre: 'Arena shooter', url: HUB, desc: 'My largest game: fast arena duels and team fights against other players or bots, with ranked matches for those who want a real challenge.' },
-  { id: 'chess', size: 'lg', name: 'Crown Chess', genre: 'Strategy', desc: 'Chess against bots, with puzzles and online games.' },
-  { id: 'judo', size: 'lg', name: 'Judo Clash', genre: 'Fighting', desc: 'Take a grip, break your opponent\u2019s balance and throw for ippon.' },
-  { id: 'dash', name: 'Crown Dash', genre: 'Rhythm platformer', desc: 'Jump to the beat and build your own levels.' },
-  { id: 'kart', name: 'Rift Kart', genre: 'Racing', desc: 'Drift boosts, rift rockets, and neon and frost tracks.' },
-  { id: 'obby', name: 'Sky Rift Obby', genre: 'Obstacle course', desc: 'Fifty stages across five worlds, with checkpoints that save.' },
-  { id: 'mystery', name: 'Shadow Manor', genre: 'Mystery', desc: 'Innocent, Sheriff or the hidden Shade: collect coins and find out who it is.' },
-  { id: 'pool', name: 'Crown Pool', genre: 'Billiards', desc: 'Eight-ball with spin, a cue camera and real physics.' },
-  { id: 'cards', name: 'Crown Cards', genre: 'Card game', desc: 'Match colors and numbers on a real table.' },
-  { id: 'domino', name: 'Domino Duel', genre: 'Tile game', desc: 'All Fives dominoes with a spinner, played on leather.' },
-  { id: 'word', name: 'Word Crown', genre: 'Daily puzzle', desc: 'Five formal English words a day, with sound.' },
+  { id: 'rift', size: 'xl', name: 'Rift Rush', genre: 'Arena shooter', url: HUB, desc: 'My most ambitious game: fast-paced arena duels and team battles against other players or bots, with ranked matches for those who seek a genuine challenge.' },
+  { id: 'chess', size: 'lg', name: 'Crown Chess', genre: 'Strategy', desc: 'Classic chess against computer opponents, complemented by puzzles and online matches.' },
+  { id: 'judo', size: 'lg', name: 'Judo Clash', genre: 'Fighting', desc: 'Secure your grip, break your opponent\u2019s balance and execute the throw for ippon.' },
+  { id: 'dash', name: 'Crown Dash', genre: 'Rhythm platformer', desc: 'Leap in time with the music and design levels of your own.' },
+  { id: 'kart', name: 'Rift Kart', genre: 'Racing', desc: 'Drift boosts, rift rockets and tracks themed in neon and frost.' },
+  { id: 'obby', name: 'Sky Rift Obby', genre: 'Obstacle course', desc: 'Fifty stages across five distinct worlds, with checkpoints that preserve your progress.' },
+  { id: 'mystery', name: 'Shadow Manor', genre: 'Mystery', desc: 'Play as an Innocent, the Sheriff or the hidden Shade: gather coins and uncover the culprit.' },
+  { id: 'pool', name: 'Crown Pool', genre: 'Billiards', desc: 'Eight-ball billiards with spin control, a dedicated cue camera and realistic physics.' },
+  { id: 'cards', name: 'Crown Cards', genre: 'Card game', desc: 'Match colors and numbers at an elegantly rendered card table.' },
+  { id: 'domino', name: 'Domino Duel', genre: 'Tile game', desc: 'All Fives dominoes with a spinner, played on a rich leather surface.' },
+  { id: 'word', name: 'Word Crown', genre: 'Daily puzzle', desc: 'A daily puzzle built around five formal English words, complete with audio.' },
 ];
 
 /* Icons ----------------------------------------------------------------- */
