@@ -122,44 +122,6 @@ function onScroll() {
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
-/* Copy Discord username ----------------------------------------------- */
-const live = $('#live');
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    const t = document.createElement('textarea');
-    t.value = text;
-    t.setAttribute('readonly', '');
-    t.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
-    document.body.appendChild(t);
-    t.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch { ok = false; }
-    t.remove();
-    return ok;
-  }
-}
-$$('[data-copy]').forEach((btn) => {
-  const handle = $('.link-handle', btn);
-  const original = handle?.textContent;
-  let timer;
-  btn.addEventListener('click', async () => {
-    const ok = await copyText(btn.dataset.copy);
-    clearTimeout(timer);
-    btn.classList.add('is-copied');
-    if (handle) handle.textContent = ok ? 'Copied!' : btn.dataset.copy;
-    const tip = $('.copied-tip', btn);
-    if (tip) tip.textContent = ok ? 'Copied!' : btn.dataset.copy;
-    live.textContent = ok ? `Copied! Discord username ${btn.dataset.copy}` : `Discord username: ${btn.dataset.copy}`;
-    timer = setTimeout(() => {
-      btn.classList.remove('is-copied');
-      if (handle) handle.textContent = original;
-    }, 1800);
-  });
-});
-
 $$('.link-card').forEach((c) => c.addEventListener('pointermove', (e) => {
   const r = c.getBoundingClientRect();
   c.style.setProperty('--mx', `${e.clientX - r.left}px`);

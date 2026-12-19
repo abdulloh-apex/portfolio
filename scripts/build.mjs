@@ -19,7 +19,7 @@ const SOCIAL = [
   { id: 'youtube', icon: 'youtube', name: 'YouTube', handle: '@abdullohdovlatboev', href: 'https://www.youtube.com/@abdullohdovlatboev' },
   { id: 'telegram', icon: 'telegram', name: 'Telegram', handle: '@Abdulloh_apex', href: 'https://t.me/Abdulloh_apex' },
   { id: 'channel', icon: 'telegram', name: 'Telegram channel', handle: '@abdulloh_dovlatboev', href: 'https://t.me/abdulloh_dovlatboev' },
-  { id: 'discord', icon: 'discord', name: 'Discord', handle: 'abdulloh.apex', copy: 'abdulloh.apex' },
+  { id: 'discord', icon: 'discord', name: 'Discord', handle: 'abdulloh.apex', href: 'https://discord.com/users/1573153257931407382' },
   { id: 'github', icon: 'github', name: 'GitHub', handle: 'abdulloh-apex', href: 'https://github.com/abdulloh-apex' },
 ];
 
@@ -43,18 +43,14 @@ const brand = { gmail: si.siGmail, instagram: si.siInstagram, youtube: si.siYout
 const sprite = `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
 ${Object.entries(brand).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${v.path}"/></symbol>`).join('\n')}
 <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5V3A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
 </svg>`;
 const use = (id, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} aria-hidden="true" focusable="false"><use href="#i-${id}"/></svg>`;
 
 /* Markup ---------------------------------------------------------------- */
 function roundIcons(extraClass = '') {
   const items = SOCIAL.map((s) => {
-    const label = s.copy ? `Copy Discord username ${s.handle}` : `${s.name}: ${s.handle} (opens in a new tab)`;
+    const label = `${s.name}: ${s.handle} (opens in a new tab)`;
     const cls = `icon-btn${s.id === 'channel' ? ' icon-btn--channel' : ''}`;
-    if (s.copy) {
-      return `<li><button class="${cls}" type="button" data-copy="${esc(s.copy)}" aria-label="${esc(label)}" title="${esc(`${s.name}: ${s.handle}`)}">${use(s.icon)}<span class="copied-tip" aria-hidden="true">Copied!</span></button></li>`;
-    }
     return `<li><a class="${cls}" href="${esc(s.href)}" ${ext} aria-label="${esc(label)}" title="${esc(`${s.name}: ${s.handle}`)}">${use(s.icon)}</a></li>`;
   }).join('');
   return `<ul class="icon-row${extraClass ? ` ${extraClass}` : ''}" aria-label="Social links">${items}</ul>`;
@@ -62,12 +58,10 @@ function roundIcons(extraClass = '') {
 
 function connectGrid() {
   const items = SOCIAL.map((s) => {
-    const inner = `<span class="link-top"><span class="link-icon">${use(s.icon)}</span>${use(s.copy ? 'copy' : 'arrow', 'link-arrow')}</span>
+    const inner = `<span class="link-top"><span class="link-icon">${use(s.icon)}</span>${use('arrow', 'link-arrow')}</span>
       <span class="link-text"><span class="link-name">${esc(s.name)}</span><span class="link-handle">${esc(s.handle)}</span></span>`;
     const cls = `link-card${s.wide ? ' link-card--wide' : ''}`;
-    const el = s.copy
-      ? `<button class="${cls}" type="button" data-copy="${esc(s.copy)}" aria-label="${esc(`Discord: copy username ${s.handle}`)}">${inner}</button>`
-      : `<a class="${cls}" href="${esc(s.href)}" ${ext} aria-label="${esc(`${s.name}: ${s.handle} (opens in a new tab)`)}">${inner}</a>`;
+    const el = `<a class="${cls}" href="${esc(s.href)}" ${ext} aria-label="${esc(`${s.name}: ${s.handle} (opens in a new tab)`)}">${inner}</a>`;
     return `<li${s.wide ? ' class="is-wide"' : ''}>${el}</li>`;
   }).join('\n      ');
   return `<ul class="links-grid">\n      ${items}\n    </ul>`;
