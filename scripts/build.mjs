@@ -38,13 +38,12 @@ const GAMES = [
   { id: 'word', name: 'Word Crown', genre: 'Daily puzzle', desc: 'A daily puzzle built around five formal English words, complete with audio.' },
 ];
 
-// Websites shown right after Rift Rush, with a live link and a code link each.
-const GH = 'https://github.com/abdulloh-apex/';
+// Websites shown right after Rift Rush, each with a link to the live site.
 const SITES = [
-  { id: 'dragon-hall', name: 'Dragon Hall', live: 'https://abdulloh-apex.github.io/dragon-hall/', repo: `${GH}dragon-hall`, tags: ['3D', 'three.js', 'Gallery'], desc: 'A three-dimensional gallery in which visitors walk through a hall of golden dragon paintings.' },
-  { id: 'umbra', name: 'Umbra', live: 'https://abdulloh-apex.github.io/space/', repo: `${GH}space`, tags: ['Website', 'React', 'Lenis'], desc: 'A website for dark-sky stargazing trips, built around seven nights beneath an untouched night sky.' },
-  { id: 'waterline', name: 'Waterline', live: 'https://abdulloh-apex.github.io/waterline/', repo: `${GH}waterline`, tags: ['Website', 'React', 'GSAP'], desc: 'A calm lakeside website with four atmospheric modes: rain, frost, mist and dust.' },
-  { id: 'course-of-empire', name: 'The Course of Empire', live: 'https://abdulloh-apex.github.io/the-course-of-empire/', repo: `${GH}the-course-of-empire`, tags: ['3D', 'Museum', 'React'], desc: 'A three-dimensional museum presenting Thomas Cole\u2019s series The Course of Empire (1833\u20131836).' },
+  { id: 'dragon-hall', name: 'Dragon Hall', live: 'https://abdulloh-apex.github.io/dragon-hall/', tags: ['3D', 'three.js', 'Gallery'], desc: 'A three-dimensional gallery in which visitors walk through a hall of golden dragon paintings.' },
+  { id: 'umbra', name: 'Umbra', live: 'https://abdulloh-apex.github.io/space/', tags: ['Website', 'React', 'Lenis'], desc: 'A website for dark-sky stargazing trips, built around seven nights beneath an untouched night sky.' },
+  { id: 'waterline', name: 'Waterline', live: 'https://abdulloh-apex.github.io/waterline/', tags: ['Website', 'React', 'GSAP'], desc: 'A calm lakeside website with four atmospheric modes: rain, frost, mist and dust.' },
+  { id: 'course-of-empire', name: 'The Course of Empire', live: 'https://abdulloh-apex.github.io/the-course-of-empire/', tags: ['3D', 'Museum', 'React'], desc: 'A three-dimensional museum presenting Thomas Cole\u2019s series The Course of Empire (1833\u20131836).' },
 ];
 
 /* Icons ----------------------------------------------------------------- */
@@ -91,7 +90,6 @@ function siteCard(p) {
         <div class="game-body"><ul class="game-tags" aria-label="Tags">${tags}</ul><h3 id="p-${p.id}">${esc(p.name)}</h3><p class="game-desc">${esc(p.desc)}</p>
           <div class="game-actions">
             <a class="pill pill--solid pill--sm" href="${esc(p.live)}" ${ext} aria-label="${esc(`Visit site: ${p.name} (opens in a new tab)`)}">Visit site ${use('arrow')}</a>
-            <a class="pill pill--sm" href="${esc(p.repo)}" ${ext} aria-label="${esc(`View code: ${p.name} on GitHub (opens in a new tab)`)}">${use('github')} View code</a>
           </div>
         </div>
       </article>`;
