@@ -64,7 +64,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 .grain {
-  position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0.05; mix-blend-mode: overlay;
+  position: fixed; inset: 0; z-index: 45; pointer-events: none; opacity: 0.05; mix-blend-mode: overlay;
   background-image: url("../img/grain.png"); background-size: 160px 160px;
 }
 
@@ -102,6 +102,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* Pills & icon buttons ------------------------------------------------- */
 .pill {
+  position: relative; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   height: 42px; padding: 0 20px; border-radius: 999px;
   font-size: 14px; font-weight: 500; letter-spacing: 0.01em; white-space: nowrap;
@@ -117,7 +118,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .icon-row { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
 .icon-btn {
-  position: relative;
+  position: relative; isolation: isolate;
   display: grid; place-items: center;
   width: 40px; height: 40px; border-radius: 50%;
   border: 1px solid var(--line-strong); color: var(--blue-hi);
@@ -134,34 +135,47 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 
 /* Header --------------------------------------------------------------- */
+/* The bar is one stable layer. It never hides or reflows while scrolling: past the hero it moves
+   up into place and its blurred background and the line under it fade in as one layer, so the blur
+   is never switched on and off. Same position and look as before. */
 .site-header {
-  position: fixed; z-index: 50; top: var(--inset); left: var(--inset); right: var(--inset);
+  --hx: calc(1px + clamp(18px, 2vw, 28px));
+  position: fixed; z-index: 50; top: 0; left: 0; right: 0;
   height: var(--notch-d);
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-  padding: 0 clamp(18px, 2vw, 28px);
-  transition: transform 0.5s var(--ease), background-color 0.4s var(--ease), border-color 0.4s var(--ease), top 0.4s var(--ease), left 0.4s var(--ease), right 0.4s var(--ease);
-  border: 1px solid transparent; border-radius: 0 0 20px 20px;
+  padding: 0 calc(var(--inset) + var(--hx));
+  translate: 0 var(--inset);
+  transition: translate 0.45s var(--ease), padding 0.45s var(--ease);
+  will-change: transform;
 }
-.site-header.is-solid {
-  top: 0; left: 0; right: 0;
+.site-header::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: rgba(3, 7, 18, 0.72);
   backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border-color: transparent transparent var(--line) transparent; border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  opacity: 0; transition: opacity 0.4s var(--ease);
 }
-.site-header.is-hidden { transform: translateY(calc(-100% - var(--inset))); }
+.site-header.is-solid { translate: 0 0; padding: 0 var(--hx); }
+.site-header.is-solid::before { opacity: 1; }
+/* Over the bar's own blur, the buttons don't need a second one (stacked blurs flicker in Safari). */
+.site-header.is-solid .pill { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .brand { justify-self: start; display: inline-flex; align-items: center; }
 .brand img { height: 24px; width: auto; }
-.nav { display: flex; gap: clamp(18px, 2vw, 30px); }
+.nav { position: relative; display: flex; gap: clamp(18px, 2vw, 30px); }
 .nav a {
   position: relative; font-size: 13px; font-weight: 500; letter-spacing: 0.02em; color: var(--ink-2);
   transition: color 0.3s var(--ease); padding: 6px 0;
 }
-.nav a::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--blue-soft);
-  transform: scaleX(0); transform-origin: right; transition: transform 0.45s var(--ease);
+.nav a:hover, .nav a:focus-visible, .nav a.is-active { color: var(--ink); }
+/* One underline that slides between links (transform only, so it never repaints the bar). */
+.nav-ink {
+  position: absolute; left: 0; bottom: 0; width: 100px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, var(--blue-soft), var(--blue-hi));
+  box-shadow: 0 0 10px rgba(140, 175, 255, 0.6);
+  transform-origin: 0 50%; transform: translate3d(0, 0, 0) scaleX(0); opacity: 0;
+  transition: transform 0.6s var(--ease), opacity 0.35s var(--ease);
 }
-.nav a:hover, .nav a.is-active { color: var(--ink); }
-.nav a:hover::after, .nav a.is-active::after { transform: scaleX(1); transform-origin: left; }
+.nav-ink.is-on { opacity: 1; }
 .header-end { justify-self: end; display: flex; gap: 10px; align-items: center; }
 .menu-btn { display: none; }
 
@@ -355,7 +369,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hub-meta span { font-size: 13px; color: var(--ink-3); }
 .hub-cta { margin-top: 32px; }
 .hub-shot {
-  display: block; border-radius: 16px; overflow: hidden; border: 1px solid var(--line-strong);
+  position: relative; display: block; border-radius: 16px; overflow: hidden; border: 1px solid var(--line-strong);
   box-shadow: 0 30px 80px -30px rgba(40, 80, 200, 0.55);
   transition: translate 0.6s var(--ease), box-shadow 0.6s var(--ease);
 }
@@ -445,7 +459,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* Scroll progress, cursor, transitions ------------------------------------ */
 .progress { position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 96; pointer-events: none; }
 .progress i {
-  position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0);
+  position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); will-change: transform;
   background: linear-gradient(90deg, rgba(111, 151, 242, 0.15), rgba(111, 151, 242, 0.75) 45%, var(--blue-hi) 92%, #fff);
 }
 
@@ -614,6 +628,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), rgba(190, 210, 255, 0.14), transparent 60%);
 }
 .game:hover::before { opacity: 1; }
+/* Website cards: tags, a description across the card and two buttons. */
+.game-tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.game-tags li { font-size: 11.5px; letter-spacing: 0.03em; line-height: 1; padding: 6px 10px; border-radius: 999px; color: var(--blue-soft); border: 1px solid var(--line); background: rgba(70, 110, 220, 0.08); }
+.game--site .game-body { grid-template-rows: auto auto 1fr auto; }
+.game--site h3 { grid-column: 1 / -1; margin-top: 4px; }
+.game--site .game-desc { grid-column: 1 / -1; }
+.game-actions { grid-column: 1 / -1; align-self: end; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.pill--sm { height: 36px; padding: 0 15px; gap: 8px; font-size: 13px; }
+.pill--sm svg { width: 13px; height: 13px; }
+.game-actions svg { fill: currentColor; }
 .strip-bar { position: relative; height: 1px; background: var(--line); }
 .strip-bar i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--blue), var(--blue-hi)); transform-origin: 0 50%; transform: scaleX(0); }
 @media (min-width: 861px) {
@@ -983,4 +1007,158 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .game:hover .game-media img { scale: none; }
   .link-card:hover .link-icon { transform: none; }
   .link-card:hover .link-arrow { transform: none; }
+}
+
+/* Hero name: the glow needs room around the letters (the light-falloff mask clips at the box edge).
+   Padding grows the box, the negative margin puts the letters back exactly where they were. */
+.name-first, .name-last { padding: 0.24em 0.2em; margin: -0.24em -0.2em; }
+
+/* Hero: slow light rays turning behind the emblem and the name (one composited layer, transform only). */
+.stage-aura {
+  position: absolute; left: 50%; top: 47%; width: 84vmax; height: 84vmax; margin: -42vmax 0 0 -42vmax;
+  border-radius: 50%; pointer-events: none; will-change: transform;
+  background: conic-gradient(from 20deg,
+    rgba(70, 110, 225, 0) 0deg, rgba(78, 118, 232, 0.17) 40deg, rgba(70, 110, 225, 0) 95deg,
+    rgba(120, 158, 246, 0.12) 160deg, rgba(70, 110, 225, 0) 215deg,
+    rgba(60, 98, 215, 0.15) 280deg, rgba(70, 110, 225, 0) 335deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 10%, #000 34%, rgba(0, 0, 0, 0.5) 60%, transparent 82%);
+  mask-image: radial-gradient(closest-side, transparent 10%, #000 34%, rgba(0, 0, 0, 0.5) 60%, transparent 82%);
+  animation: aura-turn 120s linear infinite;
+}
+@keyframes aura-turn { to { transform: rotate(1turn); } }
+@media (max-width: 860px) {
+  .stage-aura { width: 130vw; height: 130vw; margin: -65vw 0 0 -65vw; top: 44%; }
+}
+
+/* Project and photo cards: a band of light that glides with the pointer while the card tilts. */
+.tilt-shine { position: absolute; inset: 0; z-index: 3; overflow: hidden; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.5s var(--ease); }
+.tilt-shine i {
+  position: absolute; top: -30%; bottom: -30%; left: 22%; width: 56%; will-change: transform;
+  background: linear-gradient(105deg, transparent 14%, rgba(214, 228, 255, 0.06) 36%, rgba(238, 244, 255, 0.2) 50%, rgba(214, 228, 255, 0.06) 64%, transparent 86%);
+}
+.has-shine:hover .tilt-shine, .has-shine.is-touch .tilt-shine { opacity: 1; }
+
+/* Buttons and social icons: a soft light follows the pointer inside them. */
+.pill::after, .icon-btn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity 0.35s var(--ease);
+  background: radial-gradient(64px circle at var(--gx, 50%) var(--gy, 50%), rgba(150, 182, 255, 0.3), transparent 72%);
+}
+.pill:hover::after, .icon-btn:hover::before { opacity: 1; }
+.pill--solid::after { background: radial-gradient(70px circle at var(--gx, 50%) var(--gy, 50%), rgba(120, 160, 250, 0.3), transparent 72%); }
+
+/* Headings: after the letters land, a soft blue light sweeps across the words once. */
+.h2.is-shimmer {
+  background-image: linear-gradient(100deg, var(--ink) 0%, var(--ink) 38%, #dfe8ff 44%, var(--blue-soft) 50%, #dfe8ff 56%, var(--ink) 62%, var(--ink) 100%);
+  background-size: 260% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: h2-shimmer 1.9s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+@keyframes h2-shimmer { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-aura { animation: none; }
+  .tilt-shine { display: none; }
+}
+
+/* Nothing may widen the page sideways (the medal glow reached 21px past a phone screen, which let
+   the whole page shift sideways while scrolling). clip, unlike hidden, keeps position: sticky working. */
+html, body { overflow-x: clip; }
+
+/* 3D particle social links ------------------------------------------------------ */
+.particle-social { position: relative; margin-bottom: clamp(48px, 6vw, 88px); }
+.ps-stage {
+  position: relative; isolation: isolate; overflow: hidden;
+  height: clamp(480px, 70vh, 700px); border-radius: 28px; border: 1px solid var(--line);
+  background:
+    radial-gradient(55% 50% at 50% 40%, rgba(34, 64, 150, 0.34), rgba(10, 20, 54, 0.22) 52%, transparent 78%),
+    radial-gradient(120% 60% at 50% 108%, rgba(20, 40, 100, 0.55), transparent 62%),
+    linear-gradient(180deg, #040916, #02040b 70%);
+  touch-action: pan-y; -webkit-tap-highlight-color: transparent;
+}
+/* A light fog that settles over the platform. */
+.ps-stage::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    radial-gradient(70% 34% at 50% 80%, rgba(140, 168, 235, 0.09), transparent 70%),
+    linear-gradient(180deg, rgba(2, 4, 11, 0.5), transparent 18%, transparent 74%, rgba(2, 4, 11, 0.62));
+}
+.ps-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s var(--ease); }
+.ps-canvas.is-ready { opacity: 1; }
+.ps-fallback { position: absolute; left: 50%; top: 42%; z-index: 1; width: min(30%, 200px); translate: -50% -50%; display: none; color: var(--blue-hi); filter: drop-shadow(0 0 30px rgba(110, 150, 250, 0.55)); }
+.ps-fallback svg { width: 100%; height: auto; fill: currentColor; display: block; }
+.ps-fallback img { width: 100%; height: auto; display: block; }
+.ps-stage.is-fallback .ps-fallback { display: block; }
+.ps-hit { position: absolute; left: 50%; top: 39%; z-index: 3; width: min(46%, 380px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; }
+.ps-hit:focus-visible { outline: 1px solid var(--blue-soft); outline-offset: -10px; }
+.ps-arrow { position: absolute; z-index: 4; top: calc(44% - 27px); width: 54px; height: 54px; }
+.ps-arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ps-prev { left: clamp(14px, 3vw, 40px); }
+.ps-next { right: clamp(14px, 3vw, 40px); }
+.ps-caption { position: absolute; left: 0; right: 0; bottom: clamp(24px, 5vh, 46px); z-index: 3; display: grid; justify-items: center; gap: 10px; pointer-events: none; }
+.ps-name {
+  display: flex; align-items: center; gap: 0.75em;
+  font-family: var(--display); font-stretch: 118%; font-weight: 200; font-size: clamp(20px, 2.1vw, 30px); letter-spacing: 0.06em; color: var(--ink);
+}
+.ps-br { color: var(--blue-soft); font-weight: 200; font-size: 1.15em; text-shadow: 0 0 14px rgba(140, 175, 255, 0.6); }
+.ps-label-box { display: inline-block; overflow: clip; padding: 0.08em 0.1em; }
+.ps-label { display: inline-block; text-shadow: 0 0 18px rgba(150, 182, 255, 0.35); }
+.ps-count { font-size: 11.5px; letter-spacing: 0.22em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ps-hint { position: absolute; left: clamp(18px, 2.4vw, 28px); top: 20px; z-index: 3; max-width: 60%; font-size: 12px; letter-spacing: 0.03em; color: var(--ink-3); pointer-events: none; }
+.ps-hint-touch { display: none; }
+@media (hover: none) { .ps-hint-mouse { display: none; } .ps-hint-touch { display: inline; } }
+.ps-sound {
+  position: absolute; right: clamp(14px, 2vw, 24px); top: 14px; z-index: 4;
+  display: inline-flex; align-items: center; gap: 9px; padding: 7px 13px 7px 11px; border-radius: 999px;
+  font-size: 12px; letter-spacing: 0.06em; color: var(--ink-2);
+  border: 1px solid var(--line); background: rgba(5, 11, 28, 0.55);
+  transition: border-color 0.35s var(--ease), color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.ps-sound b { font-weight: 500; color: var(--ink); min-width: 2.1em; text-align: left; }
+.ps-sound .wave { height: 10px; }
+.ps-sound .wave i { height: 10px; }
+.ps-sound:hover, .ps-sound:focus-visible { border-color: var(--line-strong); color: var(--ink); box-shadow: 0 0 22px -8px rgba(120, 160, 250, 0.55); }
+@media (max-width: 860px) {
+  .ps-stage { height: clamp(460px, 74svh, 620px); border-radius: 22px; }
+  .ps-arrow { top: auto; bottom: 22px; width: 46px; height: 46px; }
+  .ps-caption { bottom: 26px; }
+  .ps-name { font-size: 19px; }
+  .ps-hit { width: 70%; top: 41%; }
+  .ps-hint { max-width: 52%; top: 18px; font-size: 11.5px; }
+}
+
+/* Music: the corner button and the particle section's switch share one animated sound wave. */
+.wave { display: inline-flex; align-items: center; gap: 2px; height: 12px; }
+.wave i { width: 2px; height: 12px; border-radius: 1px; background: var(--blue-soft); transform: scaleY(0.22); transform-origin: 50% 50%; transition: transform 0.4s var(--ease); }
+.is-playing .wave i { animation: wave 1.05s ease-in-out infinite alternate; }
+.is-playing .wave i:nth-child(1) { animation-duration: 0.9s; animation-delay: -0.2s; }
+.is-playing .wave i:nth-child(2) { animation-duration: 1.15s; animation-delay: -0.7s; }
+.is-playing .wave i:nth-child(3) { animation-duration: 0.8s; animation-delay: -0.4s; }
+.is-playing .wave i:nth-child(4) { animation-duration: 1.25s; animation-delay: -0.9s; }
+.is-playing .wave i:nth-child(5) { animation-duration: 0.95s; animation-delay: -0.1s; }
+@keyframes wave { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+.sound-fab {
+  position: fixed; z-index: 55; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: 9px; height: 34px; padding: 0 14px 0 12px; border-radius: 999px;
+  font-size: 12px; letter-spacing: 0.06em; color: var(--ink-2);
+  border: 1px solid var(--line-strong); background: rgba(4, 9, 24, 0.88);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.35s var(--ease), color 0.35s var(--ease), box-shadow 0.35s var(--ease), opacity 0.6s var(--ease);
+}
+.sound-fab b { font-weight: 500; color: var(--ink); min-width: 2.1em; text-align: left; }
+.sound-fab:hover, .sound-fab:focus-visible { color: var(--ink); border-color: var(--blue-soft); box-shadow: 0 0 24px -8px rgba(120, 160, 250, 0.6); }
+.sound-fab.is-playing { border-color: rgba(160, 190, 255, 0.4); }
+.is-loading .sound-fab { opacity: 0; }
+/* Room under the footer so the corner button never covers its icons at the end of the page. */
+.footer { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: reduce) {
+  /* No bouncing bars: a still wave shape shows that the music is playing. */
+  .is-playing .wave i { animation: none; }
+  .is-playing .wave i:nth-child(1), .is-playing .wave i:nth-child(5) { transform: scaleY(0.4); }
+  .is-playing .wave i:nth-child(2), .is-playing .wave i:nth-child(4) { transform: scaleY(0.75); }
+  .is-playing .wave i:nth-child(3) { transform: scaleY(1); }
+}
+@media (max-width: 860px) {
+  /* Room for the music button in the corner, so it never covers the hero text. */
+  .hero-content { padding-bottom: 66px; }
 }

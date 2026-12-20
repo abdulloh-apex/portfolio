@@ -335,8 +335,10 @@ export function initHero(canvas, { box = null, onReady, reducedMotion = false, g
   // Loop -------------------------------------------------------------------
   let visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0 }).observe(canvas);
-  const start = performance.now();
-  let last = start;
+  let last = performance.now();
+  // Seconds of animation actually drawn. The intro starts on the first frame that is shown,
+  // so a slow first frame (shader compile on a laptop GPU, a background tab) can't skip it.
+  let elapsed = 0;
   let frames = 0, slowFrames = 0, degraded = false, ready = false;
   const easeOut = (x) => 1 - Math.pow(1 - x, 3);
   let progress = 0;
@@ -349,9 +351,10 @@ export function initHero(canvas, { box = null, onReady, reducedMotion = false, g
   function frame(now) {
     requestAnimationFrame(frame);
     if (!visible || document.hidden) { last = now; return; }
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = ready ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
-    const t = (now - start) / 1000;
+    elapsed += dt;
+    const t = elapsed;
     const intro = easeOut(MathUtils.clamp((t - 0.15) / (calm ? 1.1 : 2.4), 0, 1));
     // Scroll progress through the hero: 0 at rest, 1 when the hero has been read and is leaving.
     const p = getProgress ? MathUtils.clamp(getProgress(), 0, 1) : MathUtils.clamp(scrollY / Math.max(1, height), 0, 1);
@@ -416,6 +419,12 @@ export function initHero(canvas, { box = null, onReady, reducedMotion = false, g
       }
     }
   }
-  requestAnimationFrame(frame);
+  // Compile the shaders before the first frame (in parallel where the browser can), so the
+  // intro starts smoothly instead of after a long first-frame hitch. Never wait more than 1.5 s.
+  const warm = renderer.compileAsync ? renderer.compileAsync(scene, camera).catch(() => {}) : Promise.resolve();
+  Promise.race([warm, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+    last = performance.now();
+    requestAnimationFrame(frame);
+  });
   return { renderer };
 }

@@ -4,6 +4,8 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { initBirthday } from './birthday.js';
 import { applyTimeline } from './timeline.mjs';
+import { initParticleSocial } from './psocial.js';
+import { initSound } from './sound.js';
 
 // Move date, time in the US, grade and year: filled before any text is split for animation.
 applyTimeline();
@@ -103,24 +105,64 @@ $$('a[data-scroll]').forEach((a) => a.addEventListener('click', (e) => {
   scrollToTarget(target);
 }));
 
-// The hero may be pinned, so its scroll length is the height of its pin spacer.
-let heroEnd = hero.offsetHeight;
-const measureHero = () => {
-  const spacer = hero.parentElement.classList.contains('pin-spacer') ? hero.parentElement : hero;
-  heroEnd = spacer.offsetHeight;
-};
-ScrollTrigger.addEventListener('refresh', measureHero);
-let lastY = scrollY;
-function onScroll() {
-  const y = scrollY;
-  const solid = y > heroEnd - 90;
-  header.classList.toggle('is-solid', solid);
-  header.classList.toggle('is-hidden', solid && y > lastY + 2 && !menu.classList.contains('is-open'));
-  if (y < lastY - 2 || !solid) header.classList.remove('is-hidden');
-  lastY = y;
+/* The bar stays put while scrolling. There is no scroll listener: two IntersectionObservers
+   report only when something actually changes, and a class is written only when its value changes. */
+// 1. Solid bar once the hero (pinned or not) has scrolled to within 90px of the top.
+let solid = null;
+new IntersectionObserver(([e]) => {
+  const next = !e.isIntersecting && e.boundingClientRect.top < 0;
+  if (next === solid) return;
+  solid = next;
+  header.classList.toggle('is-solid', next);
+}, { rootMargin: '-90px 0px 0px 0px' }).observe(hero);
+
+// 2. Active section: whichever section crosses a thin line 45% down the screen.
+//    Sections touch each other, so the underline never drops out between them.
+const navLinks = $$('.nav a');
+const navInk = $('.nav-ink');
+const navSections = navLinks.map((a) => $(a.getAttribute('href')));
+const inBand = new Set();
+let activeIdx = null;
+let hoverIdx = null;
+let inkPos = [];
+function placeInk() {
+  if (!navInk) return;
+  const i = hoverIdx ?? activeIdx;
+  if (i == null || !inkPos[i]) { navInk.classList.remove('is-on'); return; }
+  const [x, w] = inkPos[i];
+  navInk.style.transform = `translate3d(${x}px, 0, 0) scaleX(${(w / 100).toFixed(4)})`;
+  navInk.classList.add('is-on');
 }
-addEventListener('scroll', onScroll, { passive: true });
-onScroll();
+function measureInk() {
+  inkPos = navLinks.map((a) => [a.offsetLeft, a.offsetWidth]);
+  placeInk();
+}
+function setActive(i) {
+  if (i === activeIdx) return;
+  activeIdx = i;
+  navLinks.forEach((a, k) => {
+    const on = k === i;
+    if (a.classList.contains('is-active') !== on) a.classList.toggle('is-active', on);
+    if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  });
+  placeInk();
+}
+const bandIO = new IntersectionObserver((entries) => {
+  entries.forEach((e) => (e.isIntersecting ? inBand.add(e.target) : inBand.delete(e.target)));
+  let next = null;
+  navSections.forEach((s, k) => { if (inBand.has(s)) next = k; });
+  setActive(next);
+}, { rootMargin: '-45% 0px -54% 0px' });
+navSections.forEach((s) => s && bandIO.observe(s));
+// The underline slides to a link under the pointer or keyboard focus, then back to the active one.
+navLinks.forEach((a, k) => {
+  a.addEventListener('pointerenter', () => { hoverIdx = k; placeInk(); });
+  a.addEventListener('focus', () => { hoverIdx = k; placeInk(); });
+  a.addEventListener('blur', () => { hoverIdx = null; placeInk(); });
+});
+$('.nav')?.addEventListener('pointerleave', () => { hoverIdx = null; placeInk(); });
+if ($('.nav')) new ResizeObserver(measureInk).observe($('.nav'));
+document.fonts?.ready.then(measureInk);
 
 $$('.link-card').forEach((c) => c.addEventListener('pointermove', (e) => {
   const r = c.getBoundingClientRect();
@@ -129,6 +171,8 @@ $$('.link-card').forEach((c) => c.addEventListener('pointermove', (e) => {
 }));
 
 initBirthday({ reduced });
+initParticleSocial({ reduced, gsap });
+initSound();
 
 /* Counters ------------------------------------------------------------ */
 function countUp(el, delay = 0) {
@@ -155,36 +199,59 @@ function intro() {
   const first = $('.name-first');
   const last = $('.name-last');
   const pieces = $$('.hero-cta, .hero-intro, .hero-social, .medal-card, .hero-line, .scroll-cue');
+  // The header's contents fade in, never the header box itself: an inline transform or
+  // opacity left on the fixed bar would fight its own CSS and its blur layer.
+  const bar = [...header.children];
   const a = SplitText.create(first, { type: 'chars', mask: 'chars' });
   const b = SplitText.create(last, { type: 'chars', mask: 'chars' });
-  const finish = () => { introState.done = true; introState.onDone?.(); };
+  // The masks stay (the name splits apart through them on scroll) but must not clip the glow.
+  [...a.masks, ...b.masks].forEach((m) => { m.style.overflow = 'visible'; });
+  const chars = [...a.chars, ...b.chars];
+  const glow = (alpha, r = 26) => `0px 0px ${r}px rgba(150, 186, 255, ${alpha})`;
+  const finish = () => {
+    gsap.set(chars, { clearProps: 'textShadow,filter' });
+    gsap.set(bar, { clearProps: 'transform,translate,rotate,scale,opacity,visibility' });
+    introState.done = true;
+    introState.onDone?.();
+  };
   if (reduced) {
-    // Reduce motion: the same sequence as a short, gentle fade. Letters appear one by one; nothing slides.
-    gsap.set([framePath, header, ...a.chars, ...b.chars, ...pieces], { autoAlpha: 0 });
+    // Reduce motion: the same sequence as a short, gentle fade. Letters light up one by one; nothing slides.
+    gsap.set([framePath, ...bar, ...chars, ...pieces], { autoAlpha: 0 });
+    gsap.set(chars, { textShadow: glow(0, 18) });
     root.classList.remove('is-loading');
     gsap.timeline({ defaults: { ease: 'power1.out' }, onComplete: finish })
       .to(framePath, { autoAlpha: 1, duration: 0.9 }, 0)
-      .to(a.chars, { autoAlpha: 1, duration: 0.45, stagger: 0.04 }, 0.1)
-      .to(b.chars, { autoAlpha: 1, duration: 0.45, stagger: 0.035 }, 0.3)
-      .to([header, ...pieces], { autoAlpha: 1, duration: 0.6, stagger: 0.05 }, 0.55)
+      .to(a.chars, { autoAlpha: 1, textShadow: glow(0.5, 18), duration: 0.45, stagger: 0.04 }, 0.1)
+      .to(b.chars, { autoAlpha: 1, textShadow: glow(0.5, 18), duration: 0.45, stagger: 0.035 }, 0.3)
+      .to(chars, { textShadow: glow(0, 18), duration: 0.9, stagger: 0.03 }, 0.6)
+      .to([...bar, ...pieces], { autoAlpha: 1, duration: 0.6, stagger: 0.05 }, 0.55)
       .add(() => $$('.medal-card [data-count]').forEach((el) => countUp(el)), 0.6);
     return { a, b };
   }
+  // Letters rise one by one out of a soft blur, flare with a blue glow as they land, then settle.
+  const lite = matchMedia('(max-width: 860px), (pointer: coarse)').matches; // phones: no blur filter
   const len = framePath.getTotalLength();
   gsap.set(framePath, { strokeDasharray: len, strokeDashoffset: len });
-  gsap.set([...a.chars, ...b.chars], { yPercent: 115 });
+  gsap.set(chars, { yPercent: 45, autoAlpha: 0, textShadow: glow(0), ...(lite ? {} : { filter: 'blur(12px)' }) });
   gsap.set(pieces, { autoAlpha: 0, y: 18 });
-  gsap.set(header, { autoAlpha: 0, y: -10 });
+  gsap.set(bar, { autoAlpha: 0, y: -10 });
   root.classList.remove('is-loading');
 
+  const letters = (list, at, each) => {
+    const t = gsap.timeline()
+      .to(list, { yPercent: 0, autoAlpha: 1, duration: 1.15, stagger: each, ease: 'expo.out', ...(lite ? {} : { filter: 'blur(0px)' }) }, 0)
+      .to(list, { textShadow: glow(0.9), duration: 0.32, stagger: each, ease: 'power2.out' }, 0.06)
+      .to(list, { textShadow: glow(0), duration: 1.3, stagger: each, ease: 'power2.inOut' }, 0.38);
+    return [t, at];
+  };
   gsap.timeline({
     defaults: { ease: 'power3.out' },
     onComplete: finish,
   })
     .to(framePath, { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut' }, 0)
-    .to(a.chars, { yPercent: 0, duration: 1.3, stagger: 0.045, ease: 'expo.out' }, 0.35)
-    .to(b.chars, { yPercent: 0, duration: 1.3, stagger: 0.04, ease: 'expo.out' }, 0.55)
-    .to(header, { autoAlpha: 1, y: 0, duration: 1 }, 0.9)
+    .add(...letters(a.chars, 0.3, 0.07))
+    .add(...letters(b.chars, 0.62, 0.055))
+    .to(bar, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.06 }, 0.9)
     .to(pieces, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08 }, 1.05)
     .add(() => $$('.medal-card [data-count]').forEach((el) => countUp(el)), 1.3);
   return { a, b };
@@ -215,16 +282,29 @@ function heroScroll(split, big) {
   return () => { heroST = null; introState.onDone = null; };
 }
 
-/* Headlines: letters (desktop) or lines (phones) slide up through a mask */
-function headlines(big) {
+/* Headlines: letters (desktop) or lines (phones) slide up through a mask, then a soft
+   blue light sweeps across the words once. Pointing at a heading (mouse) sweeps it again. */
+function shimmer(el) {
+  if (el.classList.contains('is-shimmer')) return;
+  el.classList.add('is-shimmer');
+  el.addEventListener('animationend', () => el.classList.remove('is-shimmer'), { once: true });
+}
+function headlines(big, mouse) {
   $$('[data-split]').forEach((el) => {
     SplitText.create(el, {
       type: big ? 'lines,words,chars' : 'lines', mask: 'lines', linesClass: 'line', wordsClass: 'w', autoSplit: true,
       onSplit: (self) => gsap.fromTo(big ? self.chars : self.lines, { yPercent: 120 }, {
         yPercent: 0, duration: big ? 1.25 : 1.1, stagger: big ? 0.028 : 0.09, ease: 'expo.out',
         scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        // Back to plain text once revealed (fewer elements, natural wrapping), then the sweep.
+        onComplete: () => requestAnimationFrame(() => {
+          self.revert();
+          el.dataset.revealed = '';
+          shimmer(el);
+        }),
       }),
     });
+    if (mouse) el.addEventListener('pointerenter', () => { if ('revealed' in el.dataset) shimmer(el); });
   });
 }
 
@@ -326,8 +406,8 @@ function gamesStrip(pin, animate) {
     now.textContent = pad2(Math.min(n, Math.round(p * (n - 1)) + 1));
   };
   if (animate) {
-    gsap.fromTo(cards, { x: pin ? 140 : 60, autoAlpha: 0 }, {
-      x: 0, autoAlpha: 1, duration: 1.3, ease: 'expo.out', stagger: 0.07,
+    gsap.fromTo(cards, { x: pin ? 140 : 60, autoAlpha: 0, scale: 0.92 }, {
+      x: 0, autoAlpha: 1, scale: 1, duration: 1.3, ease: 'expo.out', stagger: 0.08,
       scrollTrigger: { trigger: strip, start: 'top 82%', once: true },
     });
   }
@@ -359,28 +439,36 @@ function gamesStrip(pin, animate) {
 }
 
 /* Reveals ----------------------------------------------------------------- */
+// Blocks fade, slide and very slightly scale in; cards scale a little more. Transform and opacity only.
+const CARD = '.panel, .hub, .birthday, .link-card, .game, .goal, .stat, .particle-social';
 function reveals(calm = false) {
-  const rise = calm ? 0 : 30; // reduce motion: fade only, no slide
-  const dur = calm ? 0.7 : 1.2;
-  $$('[data-reveal]').forEach((el) => {
-    gsap.fromTo(el, { y: rise, autoAlpha: 0 }, {
-      y: 0, autoAlpha: 1, duration: dur, ease: 'power3.out',
-      scrollTrigger: { trigger: el, start: 'clamp(top 90%)', once: true },
-    });
+  const small = matchMedia('(max-width: 860px)').matches;
+  const rise = calm ? 0 : small ? 26 : 36; // reduce motion: fade only, no slide, no scale
+  const dur = calm ? 0.7 : 1.15;
+  const scaleOf = (el) => (calm ? 1 : el.matches(CARD) ? 0.94 : 0.985);
+  const hidden = { y: rise, autoAlpha: 0, scale: (i, el) => scaleOf(el), transformOrigin: '50% 80%' };
+  const shown = { y: 0, autoAlpha: 1, scale: 1, duration: dur, ease: 'power3.out' };
+  // Single blocks: whatever enters together arrives one after another.
+  const singles = $$('[data-reveal]');
+  gsap.set(singles, hidden);
+  ScrollTrigger.batch(singles, {
+    start: 'clamp(top 90%)', once: true, interval: 0.12,
+    onEnter: (els) => gsap.to(els, { ...shown, stagger: calm ? 0.06 : 0.13, overwrite: 'auto' }),
   });
+  // Groups: their children follow each other in reading order.
   $$('[data-reveal-group]').forEach((g) => {
     if (g.closest('.is-pin')) return;
-    gsap.fromTo(g.children, { y: rise, autoAlpha: 0 }, {
-      y: 0, autoAlpha: 1, duration: dur, ease: 'power3.out', stagger: calm ? 0.06 : 0.1,
+    gsap.fromTo(g.children, hidden, {
+      ...shown, stagger: calm ? 0.06 : 0.11,
       scrollTrigger: { trigger: g, start: 'clamp(top 88%)', once: true },
     });
   });
   // Cards arrive in small batches as they enter, a few at a time.
   const cards = $$(calm ? '.link-card, .games-track .game' : '.link-card');
-  gsap.set(cards, { y: calm ? 0 : 40, autoAlpha: 0 });
+  gsap.set(cards, { ...hidden, y: calm ? 0 : 44 });
   ScrollTrigger.batch(cards, {
     start: 'clamp(top 94%)', once: true,
-    onEnter: (els) => gsap.to(els, { y: 0, autoAlpha: 1, duration: calm ? 0.6 : 1.1, ease: 'power3.out', stagger: calm ? 0.05 : 0.08, overwrite: 'auto' }),
+    onEnter: (els) => gsap.to(els, { ...shown, duration: calm ? 0.6 : 1.1, stagger: calm ? 0.05 : 0.09, overwrite: 'auto' }),
   });
 }
 
@@ -434,10 +522,23 @@ function medalIn(big) {
   });
 }
 
-function tilt(el, { inner = el, max = 8, touch = false } = {}) {
+// Cards turn toward the pointer in 3D while a band of light glides across them.
+function tilt(el, { inner = el, max = 8, touch = false, shine = null } = {}) {
   gsap.set(inner, { transformPerspective: 900 });
   const rx = gsap.quickTo(inner, 'rotationX', { duration: 0.6, ease: 'power3.out' });
   const ry = gsap.quickTo(inner, 'rotationY', { duration: 0.6, ease: 'power3.out' });
+  let band = null, sx = null, sy = null;
+  if (shine) {
+    const host = document.createElement('span');
+    host.className = 'tilt-shine';
+    host.setAttribute('aria-hidden', 'true');
+    band = document.createElement('i');
+    host.append(band);
+    shine.append(host);
+    el.classList.add('has-shine');
+    sx = gsap.quickTo(band, 'x', { duration: 0.55, ease: 'power3.out' });
+    sy = gsap.quickTo(band, 'y', { duration: 0.55, ease: 'power3.out' });
+  }
   let pressed = false;
   const aim = (e) => {
     if (e.pointerType !== 'mouse' && !(touch && pressed)) return;
@@ -448,6 +549,7 @@ function tilt(el, { inner = el, max = 8, touch = false } = {}) {
     rx(-(py - 0.5) * max * 1.6);
     el.style.setProperty('--mx', `${px * 100}%`);
     el.style.setProperty('--my', `${py * 100}%`);
+    if (band) { sx((px - 0.5) * r.width * 1.1); sy((py - 0.5) * r.height * 0.25); }
   };
   const down = (e) => {
     if (!touch || e.pointerType === 'mouse') return;
@@ -469,6 +571,8 @@ function tilt(el, { inner = el, max = 8, touch = false } = {}) {
   return () => {
     ['pointermove', 'pointerdown', 'pointerleave', 'pointerup', 'pointercancel'].forEach((t, k) => el.removeEventListener(t, [aim, down, reset, reset, reset][k]));
     gsap.set(inner, { rotationX: 0, rotationY: 0 });
+    band?.parentElement.remove();
+    el.classList.remove('has-shine');
   };
 }
 
@@ -516,22 +620,32 @@ function cursor() {
   };
 }
 
+// Buttons and icons lean toward the cursor; the icon inside leans a little further, and a soft
+// light follows the pointer across the button.
 function magnetic() {
   const offs = $$('.pill, .icon-btn, .to-top').map((el) => {
     const xTo = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3.out' });
     const yTo = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3.out' });
+    const icon = $('svg', el);
+    const ix = icon && gsap.quickTo(icon, 'x', { duration: 0.5, ease: 'power3.out' });
+    const iy = icon && gsap.quickTo(icon, 'y', { duration: 0.5, ease: 'power3.out' });
     let box = null;
     const enter = () => {
       const r = el.getBoundingClientRect();
-      box = { x: r.left + r.width / 2 - gsap.getProperty(el, 'x'), y: r.top + r.height / 2 - gsap.getProperty(el, 'y') };
+      box = { x: r.left + r.width / 2 - gsap.getProperty(el, 'x'), y: r.top + r.height / 2 - gsap.getProperty(el, 'y'), w: r.width, h: r.height };
     };
     const move = (e) => {
       if (e.pointerType !== 'mouse') return;
       if (!box) enter();
-      xTo((e.clientX - box.x) * 0.3);
-      yTo((e.clientY - box.y) * 0.38);
+      const dx = e.clientX - box.x;
+      const dy = e.clientY - box.y;
+      xTo(dx * 0.34);
+      yTo(dy * 0.42);
+      if (icon) { ix(dx * 0.16); iy(dy * 0.2); }
+      el.style.setProperty('--gx', `${dx * 0.66 + box.w / 2}px`);
+      el.style.setProperty('--gy', `${dy * 0.58 + box.h / 2}px`);
     };
-    const leave = () => { box = null; xTo(0); yTo(0); };
+    const leave = () => { box = null; xTo(0); yTo(0); if (icon) { ix(0); iy(0); } };
     el.addEventListener('pointerenter', enter);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerleave', leave);
@@ -539,7 +653,7 @@ function magnetic() {
       el.removeEventListener('pointerenter', enter);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerleave', leave);
-      gsap.set(el, { x: 0, y: 0 });
+      gsap.set(icon ? [el, icon] : el, { x: 0, y: 0 });
     };
   });
   return () => offs.forEach((f) => f());
@@ -642,7 +756,10 @@ ready.then(() => {
   lightbox();
 
   const mm = gsap.matchMedia();
+  // `all` makes the setup run on every screen. Without it GSAP only runs it when one of the
+  // queries below matches, which left phones (small, touch, motion allowed) with no scroll effects.
   mm.add({
+    all: 'all',
     big: '(min-width: 1024px) and (min-height: 600px)',
     mouse: '(hover: hover) and (pointer: fine)',
     reduce: '(prefers-reduced-motion: reduce)',
@@ -661,32 +778,25 @@ ready.then(() => {
       undo.push(aboutPinned, journeyPinned);
       undo.push(gamesStrip(big, true));
       if (!journeyPinned) journeyTimeline();
-      headlines(big);
+      headlines(big, mouse);
       reveals();
       sweeps();
       if (big) parallax();
       medalIn(big);
-      undo.push(tilt($('.medal-frame'), { inner: $('.medal-tilt'), max: 9, touch: true }));
+      undo.push(tilt($('.medal-frame'), { inner: $('.medal-tilt'), max: 9, touch: true, shine: $('.medal-tilt') }));
       if (mouse) {
-        $$('.games-track .game').forEach((g) => undo.push(tilt(g, { max: 6 })));
+        $$('.games-track .game').forEach((g) => undo.push(tilt(g, { max: 7, shine: g })));
+        const shot = $('.hub-shot');
+        if (shot) undo.push(tilt(shot, { max: 6, shine: shot }));
         undo.push(cursor(), magnetic());
       }
       counters();
     }
     gsap.to('.progress i', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: reduce ? true : 0.3 } });
-    $$('.nav a').forEach((a) => {
-      const sec = $(a.getAttribute('href'));
-      if (!sec) return;
-      ScrollTrigger.create({
-        trigger: sec, start: 'top 45%', end: 'bottom 45%',
-        onToggle: (self) => a.classList.toggle('is-active', self.isActive),
-      });
-    });
     ScrollTrigger.sort();
     return () => undo.forEach((f) => typeof f === 'function' && f());
   });
 
   startEmblem();
   ScrollTrigger.refresh();
-  measureHero();
 });

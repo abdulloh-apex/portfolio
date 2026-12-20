@@ -38,6 +38,15 @@ const GAMES = [
   { id: 'word', name: 'Word Crown', genre: 'Daily puzzle', desc: 'A daily puzzle built around five formal English words, complete with audio.' },
 ];
 
+// Websites shown right after Rift Rush, with a live link and a code link each.
+const GH = 'https://github.com/abdulloh-apex/';
+const SITES = [
+  { id: 'dragon-hall', name: 'Dragon Hall', live: 'https://abdulloh-apex.github.io/dragon-hall/', repo: `${GH}dragon-hall`, tags: ['3D', 'three.js', 'Gallery'], desc: 'A three-dimensional gallery in which visitors walk through a hall of golden dragon paintings.' },
+  { id: 'umbra', name: 'Umbra', live: 'https://abdulloh-apex.github.io/space/', repo: `${GH}space`, tags: ['Website', 'React', 'Lenis'], desc: 'A website for dark-sky stargazing trips, built around seven nights beneath an untouched night sky.' },
+  { id: 'waterline', name: 'Waterline', live: 'https://abdulloh-apex.github.io/waterline/', repo: `${GH}waterline`, tags: ['Website', 'React', 'GSAP'], desc: 'A calm lakeside website with four atmospheric modes: rain, frost, mist and dust.' },
+  { id: 'course-of-empire', name: 'The Course of Empire', live: 'https://abdulloh-apex.github.io/the-course-of-empire/', repo: `${GH}the-course-of-empire`, tags: ['3D', 'Museum', 'React'], desc: 'A three-dimensional museum presenting Thomas Cole\u2019s series The Course of Empire (1833\u20131836).' },
+];
+
 /* Icons ----------------------------------------------------------------- */
 const brand = { gmail: si.siGmail, instagram: si.siInstagram, youtube: si.siYoutube, telegram: si.siTelegram, discord: si.siDiscord, github: si.siGithub };
 const sprite = `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -75,12 +84,25 @@ function gameCard(g) {
         <div class="game-body"><p class="game-genre">${esc(g.genre)}</p><h3>${esc(g.name)}</h3><p class="game-desc">${esc(g.desc)}</p><span class="game-go" aria-hidden="true">${use('arrow')}</span></div>
       </a>`;
 }
+function siteCard(p) {
+  const tags = p.tags.map((t) => `<li>${esc(t)}</li>`).join('');
+  return `<article class="game game--site" aria-labelledby="p-${p.id}">
+        <div class="game-media"><img src="assets/img/games/${p.id}.webp" alt="Screenshot of the ${esc(p.name)} website" width="800" height="450" loading="lazy" decoding="async"></div>
+        <div class="game-body"><ul class="game-tags" aria-label="Tags">${tags}</ul><h3 id="p-${p.id}">${esc(p.name)}</h3><p class="game-desc">${esc(p.desc)}</p>
+          <div class="game-actions">
+            <a class="pill pill--solid pill--sm" href="${esc(p.live)}" ${ext} aria-label="${esc(`Visit site: ${p.name} (opens in a new tab)`)}">Visit site ${use('arrow')}</a>
+            <a class="pill pill--sm" href="${esc(p.repo)}" ${ext} aria-label="${esc(`View code: ${p.name} on GitHub (opens in a new tab)`)}">${use('github')} View code</a>
+          </div>
+        </div>
+      </article>`;
+}
 function games() {
-  const cards = GAMES.map(gameCard).join('\n      ');
-  const n = String(GAMES.length).padStart(2, '0');
+  const list = [gameCard(GAMES[0]), ...SITES.map(siteCard), ...GAMES.slice(1).map(gameCard)];
+  const cards = list.join('\n      ');
+  const n = String(list.length).padStart(2, '0');
   return `<div class="games-strip">
     <div class="wrap strip-head" data-reveal>
-      <p class="strip-hint"><span class="hint-scroll">Keep scrolling to move through every game</span><span class="hint-swipe">Swipe to see every game</span></p>
+      <p class="strip-hint"><span class="hint-scroll">Keep scrolling to move through every project</span><span class="hint-swipe">Swipe to see every project</span></p>
       <p class="strip-count" aria-hidden="true"><span class="strip-now">01</span> / ${n}</p>
     </div>
     <div class="games-viewport">

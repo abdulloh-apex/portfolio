@@ -31,6 +31,7 @@
 <div class="progress" aria-hidden="true"><i></i></div>
 <div class="cursor" aria-hidden="true"><span class="cursor-ring"><span class="cursor-label"></span></span><span class="cursor-dot"></span></div>
 <div class="grain" aria-hidden="true"></div>
+<button class="sound-fab" type="button" aria-pressed="false" data-sound-toggle><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Sound: <b data-sound-state>Off</b></button>
 
 <header class="site-header" id="top">
   <div class="header-start">
@@ -46,6 +47,7 @@
     <a href="#security" data-scroll>Cyber security</a>
     <a href="#projects" data-scroll>Projects</a>
     <a href="#goals" data-scroll>Goals</a>
+    <span class="nav-ink" aria-hidden="true"></span>
   </nav>
   <div class="header-end">
     <a class="pill pill--solid header-contact" href="#connect" data-scroll>Contact</a>
@@ -70,7 +72,7 @@
 <main id="main">
 <section class="hero" id="hero" aria-label="Introduction">
   <div class="frame">
-    <div class="stage-bg" aria-hidden="true"></div>
+    <div class="stage-bg" aria-hidden="true"><span class="stage-aura"></span></div>
     <div class="stage">
       <canvas id="emblem" aria-hidden="true"></canvas>
       <div class="stage-fallback" aria-hidden="true"><img src="img/logo.png" alt="" width="474" height="248"></div>
@@ -440,6 +442,21 @@
     <div class="sec-head">
       <h2 class="h2" id="connect-title" data-split>Connect with me</h2>
       <p class="lead" data-reveal>Whether you would like to follow my progress, talk about a project or share an opportunity to learn, I would be glad to hear from you.</p>
+    </div>
+    <div class="particle-social" data-reveal>
+      <div class="ps-stage">
+        <canvas class="ps-canvas" aria-hidden="true"></canvas>
+        <div class="ps-fallback" aria-hidden="true"></div>
+        <p class="ps-hint" aria-hidden="true"><span class="ps-hint-mouse">Move through the particles, select the logo to open</span><span class="ps-hint-touch">Swipe to switch, tap the logo to open</span></p>
+        <button class="ps-sound" type="button" aria-pressed="false" data-sound-toggle><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Sound: <b data-sound-state>Off</b></button>
+        <a class="ps-hit" href="https://t.me/abdulloh_dovlatboev" target="_blank" rel="noopener noreferrer" aria-label="Open Telegram (opens in a new tab)" data-cursor="Open"></a>
+        <button class="icon-btn ps-arrow ps-prev" type="button" aria-label="Previous platform"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+        <button class="icon-btn ps-arrow ps-next" type="button" aria-label="Next platform"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+        <div class="ps-caption">
+          <p class="ps-name" aria-live="polite"><span class="ps-br" aria-hidden="true">[</span><span class="ps-label-box"><span class="ps-label">Telegram</span></span><span class="ps-br" aria-hidden="true">]</span></p>
+          <p class="ps-count" aria-hidden="true">01 / 06</p>
+        </div>
+      </div>
     </div>
     <!--CONNECT_GRID-->
     <div class="connect-foot" data-reveal>

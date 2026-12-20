@@ -10,6 +10,7 @@ const UNITS = [
   ['s', 'Seconds'],
 ];
 const FLIP_MS = 680;
+const CALM_MS = 420;
 const pad2 = (n) => String(n).padStart(2, '0');
 
 function nextBirthday(now) {
@@ -36,6 +37,8 @@ function makeDigit() {
 const text = (half, v) => { half.firstChild.textContent = v; };
 const shade = (half) => half.lastChild;
 
+// animate: false (just set the value), 'full' (the split-flap flip with its little bounce),
+// or 'calm' for reduce motion: a shorter, softer flip with no bounce, instead of no movement at all.
 function setDigit(d, v, animate) {
   if (d.value === v) return;
   const prev = d.value;
@@ -54,9 +57,13 @@ function setDigit(d, v, animate) {
   text(d.front, prev);
   text(d.back, v);
   d.leaf.style.visibility = 'visible';
-  const o = { duration: FLIP_MS, fill: 'both' };
+  const calm = animate === 'calm';
+  const o = { duration: calm ? CALM_MS : FLIP_MS, fill: 'both' };
   d.anims = [
-    d.leaf.animate([
+    d.leaf.animate(calm ? [
+      { transform: 'rotateX(0deg)', easing: 'cubic-bezier(0.45, 0, 0.25, 1)' },
+      { transform: 'rotateX(-180deg)' },
+    ] : [
       { transform: 'rotateX(0deg)', easing: 'cubic-bezier(0.5, 0.02, 0.86, 0.4)' },
       { transform: 'rotateX(-180deg)', offset: 0.68, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' },
       { transform: 'rotateX(-169deg)', offset: 0.83, easing: 'cubic-bezier(0.6, 0, 0.8, 0.5)' },
@@ -247,7 +254,7 @@ export function initBirthday({ reduced = false } = {}) {
         [...vals[key]].forEach((ch, i) => setDigit(u.list[i], ch, animate));
       }
       clock.style.setProperty('--n', n);
-      if (animate && units.s.pulse?.animate) {
+      if (animate === 'full' && units.s.pulse?.animate) {
         units.s.pulse.animate([
           { opacity: 0, transform: 'scale(0.92)' },
           { opacity: 1, transform: 'scale(1)', offset: 0.22 },
@@ -263,7 +270,8 @@ export function initBirthday({ reduced = false } = {}) {
   };
 
   const loop = () => {
-    render(visible && !document.hidden && !reduced);
+    // The flip plays whenever the clock can be seen; with reduce motion on, as a gentler flip.
+    render(visible && !document.hidden ? (reduced ? 'calm' : 'full') : false);
     setTimeout(loop, 1000 - (Date.now() % 1000) + 10);
   };
 

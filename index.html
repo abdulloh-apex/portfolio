@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="assets/js/main.js">
-<link rel="stylesheet" href="assets/css/site.css?v=mxv15psv">
+<link rel="stylesheet" href="assets/css/site.css?v=mxv3ntq4">
 <script>
   // Hide the hero until the intro runs, but never for longer than a moment.
   (function (d) { setTimeout(function () { d.classList.remove('is-loading'); }, 2600); })(document.documentElement);
@@ -39,6 +39,7 @@
 <div class="progress" aria-hidden="true"><i></i></div>
 <div class="cursor" aria-hidden="true"><span class="cursor-ring"><span class="cursor-label"></span></span><span class="cursor-dot"></span></div>
 <div class="grain" aria-hidden="true"></div>
+<button class="sound-fab" type="button" aria-pressed="false" data-sound-toggle><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Sound: <b data-sound-state>Off</b></button>
 
 <header class="site-header" id="top">
   <div class="header-start">
@@ -54,6 +55,7 @@
     <a href="#security" data-scroll>Cyber security</a>
     <a href="#projects" data-scroll>Projects</a>
     <a href="#goals" data-scroll>Goals</a>
+    <span class="nav-ink" aria-hidden="true"></span>
   </nav>
   <div class="header-end">
     <a class="pill pill--solid header-contact" href="#connect" data-scroll>Contact</a>
@@ -78,7 +80,7 @@
 <main id="main">
 <section class="hero" id="hero" aria-label="Introduction">
   <div class="frame">
-    <div class="stage-bg" aria-hidden="true"></div>
+    <div class="stage-bg" aria-hidden="true"><span class="stage-aura"></span></div>
     <div class="stage">
       <canvas id="emblem" aria-hidden="true"></canvas>
       <div class="stage-fallback" aria-hidden="true"><img src="img/logo.png" alt="" width="474" height="248"></div>
@@ -397,8 +399,8 @@
   </div>
   <div class="games-strip">
     <div class="wrap strip-head" data-reveal>
-      <p class="strip-hint"><span class="hint-scroll">Keep scrolling to move through every game</span><span class="hint-swipe">Swipe to see every game</span></p>
-      <p class="strip-count" aria-hidden="true"><span class="strip-now">01</span> / 11</p>
+      <p class="strip-hint"><span class="hint-scroll">Keep scrolling to move through every project</span><span class="hint-swipe">Swipe to see every project</span></p>
+      <p class="strip-count" aria-hidden="true"><span class="strip-now">01</span> / 15</p>
     </div>
     <div class="games-viewport">
       <div class="games-track">
@@ -406,6 +408,42 @@
         <div class="game-media"><img src="assets/img/games/rift.webp" alt="Screenshot of Rift Rush" width="1200" height="675" loading="lazy" decoding="async"></div>
         <div class="game-body"><p class="game-genre">Arena shooter</p><h3>Rift Rush</h3><p class="game-desc">My most ambitious game: fast-paced arena duels and team battles against other players or bots, with ranked matches for those who seek a genuine challenge.</p><span class="game-go" aria-hidden="true"><svg aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span></div>
       </a>
+      <article class="game game--site" aria-labelledby="p-dragon-hall">
+        <div class="game-media"><img src="assets/img/games/dragon-hall.webp" alt="Screenshot of the Dragon Hall website" width="800" height="450" loading="lazy" decoding="async"></div>
+        <div class="game-body"><ul class="game-tags" aria-label="Tags"><li>3D</li><li>three.js</li><li>Gallery</li></ul><h3 id="p-dragon-hall">Dragon Hall</h3><p class="game-desc">A three-dimensional gallery in which visitors walk through a hall of golden dragon paintings.</p>
+          <div class="game-actions">
+            <a class="pill pill--solid pill--sm" href="https://abdulloh-apex.github.io/dragon-hall/" target="_blank" rel="noopener noreferrer" aria-label="Visit site: Dragon Hall (opens in a new tab)">Visit site <svg aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+            <a class="pill pill--sm" href="https://github.com/abdulloh-apex/dragon-hall" target="_blank" rel="noopener noreferrer" aria-label="View code: Dragon Hall on GitHub (opens in a new tab)"><svg aria-hidden="true" focusable="false"><use href="#i-github"/></svg> View code</a>
+          </div>
+        </div>
+      </article>
+      <article class="game game--site" aria-labelledby="p-umbra">
+        <div class="game-media"><img src="assets/img/games/umbra.webp" alt="Screenshot of the Umbra website" width="800" height="450" loading="lazy" decoding="async"></div>
+        <div class="game-body"><ul class="game-tags" aria-label="Tags"><li>Website</li><li>React</li><li>Lenis</li></ul><h3 id="p-umbra">Umbra</h3><p class="game-desc">A website for dark-sky stargazing trips, built around seven nights beneath an untouched night sky.</p>
+          <div class="game-actions">
+            <a class="pill pill--solid pill--sm" href="https://abdulloh-apex.github.io/space/" target="_blank" rel="noopener noreferrer" aria-label="Visit site: Umbra (opens in a new tab)">Visit site <svg aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+            <a class="pill pill--sm" href="https://github.com/abdulloh-apex/space" target="_blank" rel="noopener noreferrer" aria-label="View code: Umbra on GitHub (opens in a new tab)"><svg aria-hidden="true" focusable="false"><use href="#i-github"/></svg> View code</a>
+          </div>
+        </div>
+      </article>
+      <article class="game game--site" aria-labelledby="p-waterline">
+        <div class="game-media"><img src="assets/img/games/waterline.webp" alt="Screenshot of the Waterline website" width="800" height="450" loading="lazy" decoding="async"></div>
+        <div class="game-body"><ul class="game-tags" aria-label="Tags"><li>Website</li><li>React</li><li>GSAP</li></ul><h3 id="p-waterline">Waterline</h3><p class="game-desc">A calm lakeside website with four atmospheric modes: rain, frost, mist and dust.</p>
+          <div class="game-actions">
+            <a class="pill pill--solid pill--sm" href="https://abdulloh-apex.github.io/waterline/" target="_blank" rel="noopener noreferrer" aria-label="Visit site: Waterline (opens in a new tab)">Visit site <svg aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+            <a class="pill pill--sm" href="https://github.com/abdulloh-apex/waterline" target="_blank" rel="noopener noreferrer" aria-label="View code: Waterline on GitHub (opens in a new tab)"><svg aria-hidden="true" focusable="false"><use href="#i-github"/></svg> View code</a>
+          </div>
+        </div>
+      </article>
+      <article class="game game--site" aria-labelledby="p-course-of-empire">
+        <div class="game-media"><img src="assets/img/games/course-of-empire.webp" alt="Screenshot of the The Course of Empire website" width="800" height="450" loading="lazy" decoding="async"></div>
+        <div class="game-body"><ul class="game-tags" aria-label="Tags"><li>3D</li><li>Museum</li><li>React</li></ul><h3 id="p-course-of-empire">The Course of Empire</h3><p class="game-desc">A three-dimensional museum presenting Thomas Cole’s series The Course of Empire (1833–1836).</p>
+          <div class="game-actions">
+            <a class="pill pill--solid pill--sm" href="https://abdulloh-apex.github.io/the-course-of-empire/" target="_blank" rel="noopener noreferrer" aria-label="Visit site: The Course of Empire (opens in a new tab)">Visit site <svg aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+            <a class="pill pill--sm" href="https://github.com/abdulloh-apex/the-course-of-empire" target="_blank" rel="noopener noreferrer" aria-label="View code: The Course of Empire on GitHub (opens in a new tab)"><svg aria-hidden="true" focusable="false"><use href="#i-github"/></svg> View code</a>
+          </div>
+        </div>
+      </article>
       <a class="game game--lg" href="https://abdulloh-apex.github.io/rivals/chess/" target="_blank" rel="noopener noreferrer" data-cursor="Play" aria-label="Play Crown Chess (opens in a new tab)">
         <div class="game-media"><img src="assets/img/games/chess.webp" alt="Screenshot of Crown Chess" width="800" height="450" loading="lazy" decoding="async"></div>
         <div class="game-body"><p class="game-genre">Strategy</p><h3>Crown Chess</h3><p class="game-desc">Classic chess against computer opponents, complemented by puzzles and online matches.</p><span class="game-go" aria-hidden="true"><svg aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span></div>
@@ -503,6 +541,21 @@
       <h2 class="h2" id="connect-title" data-split>Connect with me</h2>
       <p class="lead" data-reveal>Whether you would like to follow my progress, talk about a project or share an opportunity to learn, I would be glad to hear from you.</p>
     </div>
+    <div class="particle-social" data-reveal>
+      <div class="ps-stage">
+        <canvas class="ps-canvas" aria-hidden="true"></canvas>
+        <div class="ps-fallback" aria-hidden="true"></div>
+        <p class="ps-hint" aria-hidden="true"><span class="ps-hint-mouse">Move through the particles, select the logo to open</span><span class="ps-hint-touch">Swipe to switch, tap the logo to open</span></p>
+        <button class="ps-sound" type="button" aria-pressed="false" data-sound-toggle><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Sound: <b data-sound-state>Off</b></button>
+        <a class="ps-hit" href="https://t.me/abdulloh_dovlatboev" target="_blank" rel="noopener noreferrer" aria-label="Open Telegram (opens in a new tab)" data-cursor="Open"></a>
+        <button class="icon-btn ps-arrow ps-prev" type="button" aria-label="Previous platform"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+        <button class="icon-btn ps-arrow ps-next" type="button" aria-label="Next platform"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+        <div class="ps-caption">
+          <p class="ps-name" aria-live="polite"><span class="ps-br" aria-hidden="true">[</span><span class="ps-label-box"><span class="ps-label">Telegram</span></span><span class="ps-br" aria-hidden="true">]</span></p>
+          <p class="ps-count" aria-hidden="true">01 / 06</p>
+        </div>
+      </div>
+    </div>
     <ul class="links-grid">
       <li class="is-wide"><a class="link-card link-card--wide" href="mailto:abdulloh.apex@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Email: abdulloh.apex@gmail.com (opens in a new tab)"><span class="link-top"><span class="link-icon"><svg aria-hidden="true" focusable="false"><use href="#i-gmail"/></svg></span><svg class="link-arrow" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
       <span class="link-text"><span class="link-name">Email</span><span class="link-handle">abdulloh.apex@gmail.com</span></span></a></li>
@@ -545,6 +598,6 @@
     <figcaption>2nd Place, Liberty Bell Judo Classic 2026, 55 kg</figcaption>
   </figure>
 </dialog>
-<script type="module" src="assets/js/main.js?v=mxv15psv"></script>
+<script type="module" src="assets/js/main.js?v=mxv3ntq4"></script>
 </body>
 </html>
