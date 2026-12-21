@@ -63,7 +63,8 @@ function start() {
     const box = new THREE.Box3().setFromObject(model), sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     span = Math.max(sz.x, sz.z, sz.y);
     model.position.sub(c); // centre the dragon on its pivot
-    const pivot = new THREE.Group(); pivot.add(model); rig.add(pivot); model = pivot; fit();
+    const pivot = new THREE.Group(); pivot.add(model); pivot.rotation.x = 0.95; // lean forward into a flying pose
+    rig.add(pivot); model = pivot; fit();
     mixer = new THREE.AnimationMixer(g.scene);
     const fly = g.animations.find((a) => /fly/i.test(a.name)) || g.animations[0];
     if (fly) mixer.clipAction(fly).play();
