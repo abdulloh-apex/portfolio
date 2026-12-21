@@ -36,7 +36,7 @@
   <div class="ad-ld" aria-hidden="true"><div class="ad-ld__bar"></div><div class="ad-ld__bar"></div><div class="ad-ld__bar"></div><div class="ad-ld__bar"></div><div class="ad-ld__bar"></div><div class="ad-ld__ball"></div></div>
   <p class="ad-ld-text">Loading</p>
 </div>
-<script>(function(d){var e=document.getElementById('ad-ld-screen');setTimeout(function(){if(e&&!d.classList.contains('ad-ld-done'))e.classList.add('is-shown');},500);addEventListener('load',function(){setTimeout(function(){d.classList.add('ad-ld-done');},1200);});setTimeout(function(){d.classList.add('ad-ld-done');},15000);})(document.documentElement);</script>
+<script>(function(d){var e=document.getElementById('ad-ld-screen');setTimeout(function(){if(e&&!d.classList.contains('ad-ld-done'))e.classList.add('is-shown');},500);if(!/[?&]loader=1/.test(location.search))addEventListener('load',function(){setTimeout(function(){d.classList.add('ad-ld-done');},1200);});setTimeout(function(){d.classList.add('ad-ld-done');},15000);})(document.documentElement);</script>
 <!--ICONS-->
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" aria-hidden="true"><i></i></div>
