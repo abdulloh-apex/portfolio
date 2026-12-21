@@ -122,7 +122,7 @@
     for (const el of [pill]) { el.setAttribute('x', M); el.setAttribute('y', py); el.setAttribute('width', w + 2 * PX); el.setAttribute('height', PH); el.setAttribute('rx', PH / 2); }
     // the melting part only uses the straight middle of the bar, so the round ends stay clean
     strip.setAttribute('x', M + PH / 2 + 4); strip.setAttribute('y', py + PH * 0.3);
-    strip.setAttribute('width', Math.max(0, w + 2 * PX - PH - 8)); strip.setAttribute('height', PH * 0.7);
+    strip.setAttribute('width', Math.max(0, w + 2 * PX - PH - 8)); strip.setAttribute('height', PH * 0.7 - 2);
     for (const el of [glass, rimMaskRect]) { el.setAttribute('x', 0); el.setAttribute('y', 0); el.setAttribute('width', W); el.setAttribute('height', H); }
     rimMaskRect.setAttribute('y', py - 2); rimMaskRect.setAttribute('height', PH + 2 * R + 14);
     sweep.setAttribute('y', py - 4); sweep.setAttribute('height', PH + 2 * R + 14); sweep.setAttribute('width', 120);
