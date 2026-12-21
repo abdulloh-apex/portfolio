@@ -120,14 +120,18 @@
         prepared.add(tb);
         const have = leafs(tb), len = tb.textContent.replace(/\s/g, '').length;
         const covered = have.reduce((a, n) => a + n.textContent.replace(/\s/g, '').length, 0);
-        if (len && len < 1500 && covered < len * 0.7) splitText(tb, /^H[1-5]$/.test(tb.tagName));
+        if (len && len < 1500 && covered < len * 0.7) {
+          const head = /^H[1-5]$/.test(tb.tagName);
+          if (head && !tb.hasAttribute('aria-label')) tb.setAttribute('aria-label', tb.textContent.replace(/\s+/g, ' ').trim());
+          splitText(tb, head);
+        }
       }
       return [...tb.querySelectorAll('.mx-c')].length ? [...tb.querySelectorAll('.mx-c')] : leafs(tb);
     };
     const add = (el, max) => {
       if (state.has(el) || state.size > 500) return;
       if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
-      state.set(el, { x: 0, y: 0, vx: 0, vy: 0, max, a: null });
+      state.set(el, { x: 0, y: 0, vx: 0, vy: 0, max, a: null, h: el.matches(ELEM) ? 1 : 0.45 });
     };
     const elemMax = (el) => { const r = el.getBoundingClientRect(), w = Math.max(r.width, r.height); return w < 90 ? 14 : w < 260 ? 9 : w < 600 ? 5 : 0; };
     const gather = () => {
@@ -159,7 +163,7 @@
       for (const [el, s, cx, cy] of rows) {
         let tx = 0, ty = 0;
         if (ptr) { const dx = cx - ptr.x, dy = cy - ptr.y, d = Math.hypot(dx, dy) || 1;
-          if (d < R) { const f = (1 - d / R) ** 1.6 * s.max; tx = (dx / d) * f; ty = (dy / d) * f; } }
+          if (d < R) { const f = (1 - d / R) ** 1.6 * s.max; tx = (dx / d) * f * s.h; ty = (dy / d) * f; } }
         s.vx = (s.vx + (tx - s.x) * 0.16) * 0.74; s.vy = (s.vy + (ty - s.y) * 0.16) * 0.74;
         s.x += s.vx; s.y += s.vy;
         if (!tx && !ty && Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.vx) + Math.abs(s.vy) < 0.08) {
