@@ -67,6 +67,22 @@
         cols[i] = y > ch && Math.random() > .97 ? 0 : y + 16 * dpr; }); };
     requestAnimationFrame(tick); }
 
+  /* 7a. Text bounces where it is clicked, in a ripple from the click */
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest && e.target.closest('h1,h2,h3,p,li,dt,dd,strong,em,figcaption,blockquote');
+    if (!el) return;
+    let parts = [...el.querySelectorAll('span,div')].filter((n) => !n.children.length && n.textContent.trim() && n.textContent.length <= 24);
+    if (parts.length < 2 || parts.length > 160) parts = null;
+    if (parts) {
+      for (const p of parts) { const r = p.getBoundingClientRect(); const d = Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY);
+        if (getComputedStyle(p).display === 'inline') p.style.display = 'inline-block';
+        p.animate([{ translate: '0 0' }, { translate: '0 -0.42em', offset: .32 }, { translate: '0 0.08em', offset: .66 }, { translate: '0 0' }],
+          { duration: 640, delay: Math.min(d * 1.3, 500), easing: 'cubic-bezier(.3,.7,.3,1)', composite: 'add' }); }
+    } else {
+      el.animate([{ translate: '0 0' }, { translate: '0 -9px', offset: .3 }, { translate: '0 2px', offset: .65 }, { translate: '0 0' }], { duration: 560, easing: 'cubic-bezier(.3,.7,.3,1)', composite: 'add' });
+    }
+  });
+
   if (!fine) return;
 
   /* 7. Soft light that follows the pointer */
