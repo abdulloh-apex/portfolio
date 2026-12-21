@@ -45,9 +45,9 @@ function start() {
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';
   document.body.append(cv);
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'low-power' }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false, powerPreference: 'default' }); }
   catch { cv.remove(); return; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   let dead = false;
   const em = document.getElementById('emblem');
   if (em) {
@@ -69,13 +69,6 @@ function start() {
   const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(6, 10, 12); scene.add(key);
   const rim = new THREE.DirectionalLight(0x5b8cff, 4); rim.position.set(-10, 5, -8); scene.add(rim);
   const fireLight = new THREE.PointLight(0x7cc4ff, 0, 18); scene.add(fireLight);
-  {
-    const env = new THREE.Scene(), box = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: 0x02060f, side: THREE.BackSide }));
-    env.add(box);
-    const panel = (w, h, hex, p, at) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(p), side: THREE.DoubleSide })); m.position.set(...at); m.lookAt(0, 0, 0); env.add(m); };
-    panel(8, 2, 0xdfe9ff, 3, [0, 7, 3]); panel(1.5, 8, 0x5b86f0, 4, [7, 0, 1]); panel(1.5, 8, 0xbcd0ff, 2, [-7, 1, 2]); panel(10, 4, 0x1d3c8c, 1.5, [0, -6, 2]);
-    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.04).texture; pm.dispose();
-  }
 
   let W = 0, H = 0, unit = 1;
   const rig = new THREE.Group(); scene.add(rig);
@@ -135,7 +128,10 @@ function start() {
       model.traverse((o) => {
         if (o.isMesh) {
           o.frustumCulled = false;
-          const m = o.material; m.map = blueTex; m.metalness = Math.min(m.metalness, 0.25); m.envMapIntensity = 0.7; m.needsUpdate = true;
+          const m = o.material;
+          // only the recoloured picture is needed; dropping the other two 1024px maps keeps the dragon light on the GPU
+          for (const k of ['map', 'metalnessMap', 'roughnessMap', 'aoMap']) if (m[k] && m[k] !== blueTex) m[k].dispose?.();
+          m.map = blueTex; m.metalnessMap = m.roughnessMap = m.aoMap = null; m.metalness = 0.15; m.roughness = 0.55; m.needsUpdate = true;
         }
         if (/^firebreath/i.test(o.name)) mouthBone = o;
         if (/^jaw_?01/i.test(o.name)) jaw = o;
