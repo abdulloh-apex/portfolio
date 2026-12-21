@@ -1,0 +1,36 @@
+/* Extra motion layer: animated backgrounds, glow, tilt, marquee. Loaded after site.css. */
+.mx-stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.75}
+.section{isolation:isolate}
+.mx-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent)}
+.mx-bg i{position:absolute;inset:-12%;background-size:cover;background-position:center;opacity:.16;filter:saturate(.6) blur(1.5px);
+  mix-blend-mode:luminosity;animation:mxDrift 46s ease-in-out infinite alternate;will-change:transform}
+.mx-bg i+i{opacity:.10;animation-duration:58s;animation-direction:alternate-reverse;mix-blend-mode:screen;filter:saturate(1.2) blur(6px) hue-rotate(10deg)}
+.mx-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 50%,rgba(5,12,29,.35),rgba(2,5,13,.92))}
+.mx-bg b{position:absolute;width:44vw;height:44vw;border-radius:50%;filter:blur(70px);opacity:.28;mix-blend-mode:screen;animation:mxOrb 22s ease-in-out infinite alternate}
+.mx-bg b:nth-of-type(1){background:#2a5cff;left:-12vw;top:10%}
+.mx-bg b:nth-of-type(2){background:#13b6ff;right:-14vw;bottom:0;animation-duration:28s;opacity:.18}
+@keyframes mxDrift{0%{transform:scale(1.04) translate3d(-2%,-1%,0)}50%{transform:scale(1.14) translate3d(2%,1.5%,0)}100%{transform:scale(1.08) translate3d(-1%,2%,0)}}
+@keyframes mxOrb{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(8vw,-6vh,0) scale(1.25)}}
+.mx-code{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.35;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent)}
+.mx-progress{position:fixed;left:0;top:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);z-index:200;pointer-events:none;
+  background:linear-gradient(90deg,#2a5cff,#8ec5ff);box-shadow:0 0 12px #4f86ff}
+.mx-spot{position:fixed;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;z-index:1;
+  background:radial-gradient(circle,rgba(79,134,255,.13),transparent 62%);mix-blend-mode:screen;transition:opacity .4s;opacity:0}
+.mx-spot.on{opacity:1}
+.mx-marquee{position:relative;z-index:1;overflow:hidden;border-block:1px solid rgba(142,197,255,.14);padding:18px 0;background:linear-gradient(90deg,#02050d,#081330 50%,#02050d)}
+.mx-marquee div{display:flex;width:max-content;gap:56px;animation:mxRun 38s linear infinite;font-weight:700;font-size:clamp(18px,2.6vw,30px);letter-spacing:-.01em;color:rgba(214,228,255,.55);white-space:nowrap}
+.mx-marquee.rev div{animation-direction:reverse;animation-duration:46s}
+.mx-marquee span{display:inline-flex;align-items:center;gap:56px}
+.mx-marquee span::after{content:"";width:9px;height:9px;transform:rotate(45deg);background:#4f86ff;box-shadow:0 0 12px #4f86ff}
+.mx-marquee em{font-style:normal;color:#e8f0ff}
+@keyframes mxRun{to{transform:translateX(-50%)}}
+.game-media{transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.mx-shine{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(180,210,255,.22),transparent 45%)}
+.game:hover .mx-shine{opacity:1}
+.mx-rise{opacity:0;translate:0 34px;filter:blur(6px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),translate 1s cubic-bezier(.2,.7,.2,1),filter 1s;transition-delay:var(--d,0s)}
+.mx-rise.in{opacity:1;translate:0 0;filter:none}
+@media (prefers-reduced-motion:reduce){.mx-bg i,.mx-bg b,.mx-marquee div{animation:none}.mx-rise{opacity:1;translate:none;filter:none}.mx-stars,.mx-code,.mx-spot{display:none}}
+@media (max-width:760px){.mx-bg b{width:80vw;height:80vw}.mx-spot{display:none}}
