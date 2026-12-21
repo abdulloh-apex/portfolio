@@ -21,7 +21,7 @@
     const row = words.map((w, i) => (i % 2 ? `<em>${w}</em>` : w)).map((w) => `<span>${w}</span>`).join('');
     m.innerHTML = `<div>${row}${row}</div>`; at.before(m);
   };
-  band('projects', ['AD Games', 'Rift Rush', 'Crown Chess', 'Judo Clash', 'Rift Kart', 'Sky Rift Obby', 'Shadow Manor', 'Crown Pool', 'Crown Dash'], false);
+  band('projects', ['AD Games', 'Rift Rush', 'Block Burst', 'Gem Merge', 'Sky Stack', 'Crown Chess', 'Judo Clash', 'Rift Kart', 'Sky Rift Obby', 'Shadow Manor', 'Crown Pool', 'Crown Dash'], false);
   band('goals', ['Cyber security', 'Judo', 'Building games', 'Formal English', 'Uzbekistan to the US', 'Always learning'], true);
 
   /* 3. Scroll progress bar */

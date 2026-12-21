@@ -26,6 +26,9 @@ const SOCIAL = [
 const HUB = 'https://abdulloh-apex.github.io/rivals/';
 const GAMES = [
   { id: 'rift', size: 'xl', name: 'Rift Rush', genre: 'Arena shooter', url: HUB, desc: 'My most ambitious game: fast-paced arena duels and team battles against other players or bots, with ranked matches for those who seek a genuine challenge.' },
+  { id: 'blocks', name: 'Block Burst', genre: 'Puzzle', url: HUB + 'blocks/', desc: 'Drop blocks, clear lines and chain together enormous combos.' },
+  { id: 'merge', name: 'Gem Merge', genre: 'Puzzle', url: HUB + 'merge/', desc: 'Slide matching gems together and merge them all the way up to the crown.' },
+  { id: 'stack', name: 'Sky Stack', genre: 'Arcade', url: HUB + 'stack/', desc: 'A one-tap game: place each block perfectly and build a tower to the sky.' },
   { id: 'chess', size: 'lg', name: 'Crown Chess', genre: 'Strategy', desc: 'Classic chess against computer opponents, complemented by puzzles and online matches.' },
   { id: 'judo', size: 'lg', name: 'Judo Clash', genre: 'Fighting', desc: 'Secure your grip, break your opponent\u2019s balance and execute the throw for ippon.' },
   { id: 'dash', name: 'Crown Dash', genre: 'Rhythm platformer', desc: 'Leap in time with the music and design levels of your own.' },
