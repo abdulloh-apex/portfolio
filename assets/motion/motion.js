@@ -88,6 +88,51 @@
   });
 
 
+  /* 7c. Apple-style scroll: section titles zoom in, lead lines light up word by word, pictures drift */
+  if (!reduced) {
+    const heads = $$('.sec-head .h2');
+    const leads = $$('.sec-head .lead, .quote').filter((el) => !el.classList.contains('about-lead') && !el.closest('[data-split]'));
+    for (const el of leads) {
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 2) });
+      const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+      for (const n of nodes) {
+        const frag = document.createDocumentFragment();
+        for (const part of n.textContent.split(/(\s+)/)) {
+          if (!part) continue;
+          if (/^\s+$/.test(part)) { frag.append(part); continue; }
+          const w = document.createElement('span'); w.className = 'mx-w'; w.textContent = part; frag.append(w);
+        }
+        n.replaceWith(frag);
+      }
+      el.classList.add('mx-lit'); el._w = [...el.querySelectorAll('.mx-w')]; el._lit = -1;
+    }
+    const pics = $$('.hub-shot img');
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const tick = () => {
+      requestAnimationFrame(tick);
+      const vh = innerHeight;
+      for (const h of heads) {
+        const r = h.parentElement.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) continue;
+        const p = ease(clamp((vh * 0.98 - r.top) / (vh * 0.6)));
+        const v = (0.84 + 0.16 * p).toFixed(3);
+        if (h._s !== v) { h._s = v; h.style.scale = v; h.style.transformOrigin = '0% 100%'; h.style.opacity = (0.2 + 0.8 * p).toFixed(3); }
+      }
+      for (const el of leads) {
+        const r = el.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) continue;
+        const n = el._w.length, q = clamp((vh * 0.9 - r.top) / (r.height + vh * 0.32));
+        const lit = Math.round(q * (n + 3) * 4) / 4; if (lit === el._lit) continue; el._lit = lit;
+        el._w.forEach((w, i) => { w.style.opacity = (0.18 + 0.82 * clamp(lit - i)).toFixed(2); });
+      }
+      for (const im of pics) {
+        const r = im.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) continue;
+        const p = clamp((vh - r.top) / (vh + r.height));
+        im.style.scale = '1.1'; im.style.translate = `0 ${((0.5 - p) * 46).toFixed(1)}px`;
+      }
+    };
+    requestAnimationFrame(tick);
+  }
+
   /* 7b. Letters, words, buttons, icons and cards push away from the pointer, then spring back.
      Each piece gets one additive animation on `translate`, so the site's own hover lifts and
      animations still work underneath it. */
