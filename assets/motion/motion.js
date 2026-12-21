@@ -158,12 +158,14 @@
       for (const [el, s] of state) {   // read everything first, then write, so the page lays out once
         if (!el.isConnected) { state.delete(el); continue; }
         const r = el.getBoundingClientRect();
-        rows.push([el, s, r.left + r.width / 2 - s.x, r.top + r.height / 2 - s.y]);
+        rows.push([el, s, r.left + r.width / 2 - s.x, r.top + r.height / 2 - s.y, r.width / 2, r.height / 2]);
       }
-      for (const [el, s, cx, cy] of rows) {
+      for (const [el, s, cx, cy, hw, hh] of rows) {
         let tx = 0, ty = 0;
         if (ptr) { const dx = cx - ptr.x, dy = cy - ptr.y, d = Math.hypot(dx, dy) || 1;
-          if (d < R) { const f = (1 - d / R) ** 1.6 * s.max; tx = (dx / d) * f * s.h; ty = (dy / d) * f; } }
+          // a button or link under the pointer stays put so it can be clicked; only its neighbours move
+          const inside = Math.abs(dx) < hw && Math.abs(dy) < hh;
+          if (d < R && d > 4 && !(inside && s.h === 1)) { const f = (1 - d / R) ** 1.6 * s.max; tx = (dx / d) * f * s.h; ty = (dy / d) * f; } }
         s.vx = (s.vx + (tx - s.x) * 0.16) * 0.74; s.vy = (s.vy + (ty - s.y) * 0.16) * 0.74;
         s.x += s.vx; s.y += s.vy;
         if (!tx && !ty && Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.vx) + Math.abs(s.vy) < 0.08) {
