@@ -26,7 +26,7 @@
 
   /* Credit for the 3D dragon model */
   const foot = document.querySelector('footer, [role="contentinfo"]');
-  if (foot) { const c = document.createElement('p'); c.className = 'mx-credit'; c.textContent = 'Dragon model: Animated Monsters by Quaternius (CC0).'; foot.append(c); }
+  if (foot) { const c = document.createElement('p'); c.className = 'mx-credit'; c.innerHTML = 'Dragon model: <a href="https://sketchfab.com/3d-models/demon-dragon-full-texture-19035a72cdcb4abfa2c161de32823e6b" target="_blank" rel="noopener">Demon Dragon Full Texture</a> by endlessvoidmc, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, recoloured blue.'; foot.append(c); }
 
   /* 3. Scroll progress bar */
   const bar = document.createElement('div'); bar.className = 'mx-progress'; document.body.append(bar);

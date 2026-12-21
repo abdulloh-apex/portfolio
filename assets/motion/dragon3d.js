@@ -1,111 +1,257 @@
-// A real 3D dragon ("Dragon" from Animated Monsters by Quaternius, CC0) that keeps flying around
-// the page and plays with the pointer. three.js r170 is vendored in ./vendor (MIT).
+// A big blue 3D dragon that lives on the page. Each time it picks a different move: cruise, circle,
+// dive, swoop past and come back, hover and rest, or hover and breathe blue fire. It chases the pointer
+// while you move it, and breathes fire when you click on it.
+// Model: "Demon Dragon Full Texture" by endlessvoidmc (CC BY 4.0), texture recoloured blue.
+// three.js r170 (MIT) and the meshopt decoder (MIT) are vendored in ./vendor.
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from './vendor/libs/meshopt_decoder.module.js';
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+
+function softTexture(stops, size = 128) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d'), g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  for (const [o, col] of stops) g.addColorStop(o, col);
+  x.fillStyle = g; x.fillRect(0, 0, size, size);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function mistTexture(size = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d');
+  for (let i = 0; i < 26; i++) {
+    const r = size * (0.12 + Math.random() * 0.22), px = size / 2 + (Math.random() - 0.5) * size * 0.45, py = size / 2 + (Math.random() - 0.5) * size * 0.3;
+    const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, 'rgba(160,190,255,0.09)'); g.addColorStop(1, 'rgba(160,190,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, size, size);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 
 function start() {
   const cv = document.createElement('canvas');
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';
   document.body.append(cv);
-
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'low-power' }); }
   catch { cv.remove(); return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.25;
 
   const scene = new THREE.Scene();
   const FOV = 30, DIST = 30;
-  const cam = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
-  cam.position.set(0, 0, DIST);
+  const cam = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200); cam.position.set(0, 0, DIST);
+  scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x0a1430, 2));
+  const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(6, 10, 12); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x5b8cff, 4); rim.position.set(-10, 5, -8); scene.add(rim);
+  const fireLight = new THREE.PointLight(0x7cc4ff, 0, 18); scene.add(fireLight);
 
-  scene.add(new THREE.HemisphereLight(0xbfd6ff, 0x0a1430, 1.6));
-  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(6, 10, 12); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x4f86ff, 3.2); rim.position.set(-10, 4, -8); scene.add(rim);
-  const under = new THREE.PointLight(0x7dd3fc, 30, 30); scene.add(under);
-
-  let W = 0, H = 0, unit = 1; // world units per CSS pixel on the z = 0 plane
-  const size = () => {
-    W = innerWidth; H = innerHeight;
-    renderer.setSize(W, H, false);
-    cam.aspect = W / H; cam.updateProjectionMatrix();
-    unit = (2 * DIST * Math.tan((FOV * Math.PI) / 360)) / H;
-    if (rig) fit();
-  };
-
+  let W = 0, H = 0, unit = 1;
   const rig = new THREE.Group(); scene.add(rig);
-  let model = null, mixer = null, span = 1;
-  const fit = () => { if (!model) return; const px = W < 760 ? 120 : 190; const s = (px * unit) / span; model.scale.setScalar(s); };
+  let pivot = null, dragonModel = null, span = 1, mixer = null, current = null, mouthBone = null;
+  const acts = {}, offFly = new THREE.Vector3(), offIdle = new THREE.Vector3();
+  const targetPx = () => (W < 760 ? 220 : 380);
+  const fit = () => { if (pivot) pivot.scale.setScalar((targetPx() * unit) / span); };
+  const size = () => {
+    W = innerWidth; H = innerHeight; renderer.setSize(W, H, false);
+    cam.aspect = W / H; cam.updateProjectionMatrix();
+    unit = (2 * DIST * Math.tan((FOV * Math.PI) / 360)) / H; fit();
+  };
   size(); addEventListener('resize', size);
 
-  const COLORS = {
-    Main: { color: 0x1d4ed8, roughness: 0.42, metalness: 0.25 },
-    Belly: { color: 0x9cc7ff, roughness: 0.55, metalness: 0.05 },
-    Wings: { color: 0x2f6fe8, roughness: 0.5, metalness: 0.15, emissive: 0x0b2a7a, emissiveIntensity: 0.35 },
-    Claws: { color: 0xe8eef8, roughness: 0.35, metalness: 0.1 },
-    Eyes: { color: 0xfff3b0, roughness: 0.2, metalness: 0, emissive: 0xffd666, emissiveIntensity: 1.4 },
+  // Atmosphere: a soft glow behind the dragon, mist that trails it, embers, and blue fire.
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTexture([[0, 'rgba(90,150,255,0.5)'], [0.4, 'rgba(40,90,220,0.16)'], [1, 'rgba(0,0,0,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  glow.renderOrder = -2; scene.add(glow);
+  const mistTex = mistTexture();
+  const mists = Array.from({ length: 5 }, (_, i) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, depthWrite: false, transparent: true, opacity: 0.6, rotation: Math.random() * 6 }));
+    s.renderOrder = -1;
+    s.userData = { ox: (Math.random() - 0.5) * 2.2, oy: (Math.random() - 0.5) * 1.2, oz: -1.5 - i * 0.3, spin: (Math.random() - 0.5) * 0.002, lag: 0.02 + Math.random() * 0.03 };
+    scene.add(s); return s;
+  });
+  const dot = softTexture([[0, 'rgba(235,245,255,1)'], [0.25, 'rgba(120,180,255,0.9)'], [1, 'rgba(0,0,0,0)']], 64);
+  const makeParticles = (n) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3).fill(9999), 3));
+    const m = new THREE.PointsMaterial({ map: dot, size: 0.5, sizeAttenuation: true, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+    const p = new THREE.Points(g, m); p.frustumCulled = false; scene.add(p);
+    return { p, n, vel: new Float32Array(n * 3), life: new Float32Array(n), i: 0 };
+  };
+  const fire = makeParticles(500), embers = makeParticles(160);
+  const emit = (sys, at, v, life) => {
+    const k = sys.i; sys.i = (sys.i + 1) % sys.n;
+    sys.p.geometry.attributes.position.setXYZ(k, at.x, at.y, at.z);
+    sys.vel[k * 3] = v.x; sys.vel[k * 3 + 1] = v.y; sys.vel[k * 3 + 2] = v.z; sys.life[k] = life;
+  };
+  const stepParticles = (sys, dt, drag, rise) => {
+    const a = sys.p.geometry.attributes.position, d = Math.pow(drag, dt * 60);
+    for (let k = 0; k < sys.n; k++) {
+      if (sys.life[k] <= 0) continue;
+      sys.life[k] -= dt;
+      if (sys.life[k] <= 0) { a.setXYZ(k, 9999, 9999, 9999); continue; }
+      sys.vel[k * 3] *= d; sys.vel[k * 3 + 1] = sys.vel[k * 3 + 1] * d + rise * dt; sys.vel[k * 3 + 2] *= d;
+      a.setXYZ(k, a.getX(k) + sys.vel[k * 3] * dt, a.getY(k) + sys.vel[k * 3 + 1] * dt, a.getZ(k) + sys.vel[k * 3 + 2] * dt);
+    }
+    a.needsUpdate = true;
   };
 
-  new GLTFLoader().load(new URL('./dragon.glb', import.meta.url).href, (g) => {
-    model = g.scene;
-    model.traverse((o) => {
-      if (!o.isMesh) return;
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      const out = mats.map((m) => { const c = COLORS[m.name] || COLORS.Main; return new THREE.MeshStandardMaterial({ ...c, side: THREE.DoubleSide, flatShading: true }); });
-      o.material = Array.isArray(o.material) ? out : out[0];
-      o.frustumCulled = false;
+  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  const base = import.meta.url;
+  new THREE.TextureLoader().load(new URL('./dragon-blue.webp', base).href, (blueTex) => {
+    blueTex.flipY = false; blueTex.colorSpace = THREE.SRGBColorSpace;
+    loader.load(new URL('./dragon.glb', base).href, (g) => {
+      const model = g.scene;
+      model.traverse((o) => {
+        if (o.isMesh) {
+          o.frustumCulled = false;
+          const m = o.material; m.map = blueTex; m.metalness = Math.min(m.metalness, 0.25); m.needsUpdate = true;
+        }
+        if (/^firebreath/i.test(o.name)) mouthBone = o;
+      });
+      if (!mouthBone) model.traverse((o) => { if (!mouthBone && /^head/i.test(o.name)) mouthBone = o; });
+      mixer = new THREE.AnimationMixer(model);
+      for (const clip of g.animations) acts[/fly/i.test(clip.name) ? 'fly' : /idle/i.test(clip.name) ? 'idle' : 'run'] = mixer.clipAction(clip);
+      // the clips sit at different heights, so find the middle of each pose and keep the dragon centred
+      const measure = (a) => {
+        mixer.stopAllAction(); a.play(); const c = new THREE.Vector3(), v = new THREE.Vector3(); let w = 0;
+        for (let i = 0; i < 4; i++) {
+          mixer.setTime((a.getClip().duration * i) / 4); model.updateMatrixWorld(true);
+          const b = new THREE.Box3().setFromObject(model, true); c.add(b.getCenter(v)); w = Math.max(w, b.max.x - b.min.x, b.max.z - b.min.z);
+        }
+        return { off: c.multiplyScalar(-0.25), w };
+      };
+      const mf = measure(acts.fly); span = mf.w; offFly.copy(mf.off);
+      if (acts.idle) offIdle.copy(measure(acts.idle).off); else offIdle.copy(mf.off);
+      mixer.stopAllAction(); mixer.setTime(0); current = null; play('fly', 0);
+      model.position.copy(offFly); dragonModel = model;
+      pivot = new THREE.Group(); pivot.add(model); rig.add(pivot); fit();
+      next();
     });
-    const box = new THREE.Box3().setFromObject(model), sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
-    span = Math.max(sz.x, sz.z, sz.y);
-    model.position.sub(c); // centre the dragon on its pivot
-    const pivot = new THREE.Group(); pivot.add(model); pivot.rotation.x = 0.95; // lean forward into a flying pose
-    rig.add(pivot); model = pivot; fit();
-    mixer = new THREE.AnimationMixer(g.scene);
-    const fly = g.animations.find((a) => /fly/i.test(a.name)) || g.animations[0];
-    if (fly) mixer.clipAction(fly).play();
+  });
+  function play(name, fade = 0.6) {
+    const a = acts[name] || acts.fly; if (!a || a === current) return;
+    a.reset().play(); if (current) current.crossFadeTo(a, fade, false); current = a;
+  }
+
+  // A different move each time, never the same one twice in a row.
+  const pos = new THREE.Vector2(-300, innerHeight * 0.35), vel = new THREE.Vector2(3, 0), anchor = new THREE.Vector2();
+  let mode = 'cruise', timer = 0, phase = 0, last = '', faceSide = 1, hoverTilt = 0;
+  const MODES = ['cruise', 'circle', 'dive', 'breath', 'rest', 'swoop'];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function next(forced) {
+    let m = forced; if (!m) do { m = MODES[(Math.random() * MODES.length) | 0]; } while (m === last);
+    last = m; mode = m; phase = 0;
+    if (m === 'cruise') timer = rnd(8, 12);
+    if (m === 'circle') { timer = rnd(6, 9); anchor.set(rnd(0.3, 0.7) * W, rnd(0.35, 0.65) * H); }
+    if (m === 'dive') { timer = 12; anchor.set(rnd(0.2, 0.8) * W, 0.08 * H); }
+    if (m === 'breath') { timer = 10; anchor.set(rnd(0.25, 0.75) * W, rnd(0.3, 0.6) * H); }
+    if (m === 'rest') { timer = rnd(5, 7); anchor.set(rnd(0.2, 0.8) * W, rnd(0.3, 0.6) * H); }
+    if (m === 'swoop') { timer = 11; faceSide = pos.x < W / 2 ? -1 : 1; anchor.set(faceSide < 0 ? -0.35 * W : 1.35 * W, rnd(0.3, 0.6) * H); }
+  }
+
+  let mouse = null, lastMove = -1e9;
+  addEventListener('pointermove', (e) => { mouse = { x: e.clientX, y: e.clientY }; lastMove = performance.now(); }, { passive: true });
+  addEventListener('pointerdown', (e) => {
+    mouse = { x: e.clientX, y: e.clientY }; lastMove = performance.now();
+    if (pivot && mode !== 'breath' && Math.hypot(e.clientX - pos.x, e.clientY - pos.y) < targetPx() * 0.6) { next('breath'); anchor.set(pos.x, pos.y); }
   });
 
-  // Flight: wander the screen, chase and circle the pointer while it moves, loop when clicked near.
-  const pos = { x: -120, y: innerHeight * 0.3 };
-  let vx = 2.4, vy = 0, t = 0, mouse = null, lastMove = -1e9, loop = 0, bank = 0, prevAng = 0;
-  addEventListener('pointermove', (e) => { mouse = { x: e.clientX, y: e.clientY }; lastMove = performance.now(); }, { passive: true });
-  addEventListener('pointerdown', (e) => { mouse = { x: e.clientX, y: e.clientY }; lastMove = performance.now(); if (Math.hypot(e.clientX - pos.x, e.clientY - pos.y) < 160) loop = 75; });
+  const tmp = new THREE.Vector3(), dir3 = new THREE.Vector3(), look = new THREE.Vector3(1, 0, 0.4), mouth = new THREE.Vector3();
+  const clock = new THREE.Clock(); let t = 0, bank = 0, prevAng = 0, vis = !document.hidden;
+  document.addEventListener('visibilitychange', () => (vis = !document.hidden));
 
-  const dir = new THREE.Vector3(), tgt = new THREE.Vector3();
-  const clock = new THREE.Clock();
-  let vis = !document.hidden; document.addEventListener('visibilitychange', () => (vis = !document.hidden));
+  function steer(tx, ty, speed, ease, k) {
+    const dx = tx - pos.x, dy = ty - pos.y, d = Math.hypot(dx, dy) || 1, s = Math.min(speed, d * 0.05 + 0.4);
+    vel.x += ((dx / d) * s - vel.x) * ease * k; vel.y += ((dy / d) * s - vel.y) * ease * k; return d;
+  }
 
   const frame = (now) => {
     requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05);
-    if (!vis) return;
-    const k = dt * 60; t += k;
-    const active = mouse && now - lastMove < 2600;
-    let tx, ty;
-    if (active) { const r = 110, a = t * 0.035; tx = mouse.x + Math.cos(a) * r; ty = mouse.y + Math.sin(a * 1.3) * r * 0.6; }
-    else { tx = W * (0.5 + 0.38 * Math.sin(t * 0.0042) + 0.06 * Math.sin(t * 0.017)); ty = H * (0.48 + 0.3 * Math.sin(t * 0.0063 + 1.2) + 0.05 * Math.cos(t * 0.021)); }
-    const sp = active ? 5 : 2.8;
-    const dx = tx - pos.x, dy = ty - pos.y, d = Math.hypot(dx, dy) || 1;
-    vx += ((dx / d) * sp - vx) * 0.04 * k; vy += ((dy / d) * sp - vy) * 0.04 * k;
-    if (loop > 0) { const a = Math.atan2(vy, vx) + 0.15 * k, m = Math.hypot(vx, vy) + 0.1; vx = Math.cos(a) * m; vy = Math.sin(a) * m; loop -= k; }
-    pos.x += vx * k; pos.y += vy * k + Math.sin(t * 0.05) * 0.4 * k;
+    if (!vis || !pivot) return;
+    const k = dt * 60; t += dt; timer -= dt;
+    const active = mouse && now - lastMove < 2600 && mode !== 'breath';
+    let hovering = false;
 
-    // place in 3D and face the way it flies, leaning into turns
+    if (active) {
+      const a = t * 1.9, r = targetPx() * 0.6;
+      steer(mouse.x + Math.cos(a) * r, mouse.y + Math.sin(a * 1.3) * r * 0.5, 6.5, 0.05, k); play('fly');
+    } else if (mode === 'cruise') {
+      steer(W * (0.5 + 0.38 * Math.sin(t * 0.25) + 0.06 * Math.sin(t * 1.1)), H * (0.48 + 0.28 * Math.sin(t * 0.37 + 1.2)), 3.2, 0.03, k); play('fly');
+    } else if (mode === 'circle') {
+      const a = t * 1.1, r = Math.min(W, H) * 0.24;
+      steer(anchor.x + Math.cos(a) * r, anchor.y + Math.sin(a) * r * 0.55, 4.2, 0.045, k); play('fly');
+    } else if (mode === 'dive') {
+      // climb high, then fall steeply across the screen, then pull up
+      if (phase === 0 && steer(anchor.x, anchor.y, 4.5, 0.04, k) < 70) { phase = 1; anchor.set(W - anchor.x, H * 1.05); }
+      else if (phase === 1 && steer(anchor.x, anchor.y, 12, 0.06, k) < 140) { phase = 2; anchor.set(anchor.x < W / 2 ? W * 0.15 : W * 0.85, H * 0.4); }
+      else if (phase === 2 && steer(anchor.x, anchor.y, 5, 0.04, k) < 90) timer = 0;
+      play('fly');
+    } else if (mode === 'swoop') {
+      // leave the screen, then rush back in from the other side
+      if (phase === 0 && steer(anchor.x, anchor.y, 7, 0.04, k) < 90) {
+        phase = 1; pos.set(faceSide < 0 ? 1.3 * W : -0.3 * W, rnd(0.25, 0.65) * H); vel.set(faceSide < 0 ? -9 : 9, 0);
+        anchor.set(faceSide < 0 ? -0.4 * W : 1.4 * W, pos.y + rnd(-0.12, 0.12) * H);
+      } else if (phase === 1 && steer(anchor.x, anchor.y, 10, 0.03, k) < 160) next('cruise');
+      play('fly');
+    } else if (mode === 'rest' || mode === 'breath') {
+      const d = steer(anchor.x, anchor.y + Math.sin(t * 1.6) * 10, 3.5, 0.05, k);
+      if (d < 80) { hovering = true; vel.multiplyScalar(Math.pow(0.9, k)); play('idle', 0.8); } else play('fly');
+      if (mode === 'breath' && hovering) {
+        phase += dt;
+        if (phase > 1 && phase < 3.8 && mouthBone) {
+          mouthBone.getWorldPosition(mouth);
+          for (let i = 0; i < 4; i++) {
+            dir3.set(faceSide * (6 + Math.random() * 3), -1.2 - Math.random() * 1.2, (Math.random() - 0.3) * 2).multiplyScalar(unit * 55);
+            dir3.x += (Math.random() - 0.5) * unit * 70; dir3.y += (Math.random() - 0.5) * unit * 70;
+            emit(fire, mouth, dir3, 0.5 + Math.random() * 0.35);
+          }
+          fireLight.position.copy(mouth); fireLight.intensity = 60 + Math.random() * 25;
+        }
+        if (phase > 5) timer = 0;
+      }
+    }
+    if (!(mode === 'breath' && phase > 1 && phase < 3.8)) fireLight.intensity *= Math.pow(0.85, k);
+    if (timer <= 0 && !active) next();
+
+    pos.x += vel.x * k; pos.y += vel.y * k;
     rig.position.set((pos.x - W / 2) * unit, (H / 2 - pos.y) * unit, 0);
-    const ang = Math.atan2(-vy, vx); let turn = ang - prevAng; prevAng = ang;
-    turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-    bank += (THREE.MathUtils.clamp(-turn * 18, -0.7, 0.7) - bank) * 0.08 * k;
-    dir.set(vx, -vy, Math.hypot(vx, vy) * 0.45).normalize();
-    tgt.copy(rig.position).add(dir);
-    rig.lookAt(tgt); rig.rotateZ(bank);
-    under.position.set(rig.position.x, rig.position.y - 2, 4);
 
-    if (mixer) mixer.update(dt * (active ? 1.35 : 1));
+    // face the way it flies; when hovering, turn side-on toward the middle of the screen
+    const sp = vel.length();
+    if (hovering) faceSide = pos.x < W / 2 ? 1 : -1;
+    else if (sp > 0.6) faceSide = vel.x >= 0 ? 1 : -1;
+    const ang = Math.atan2(-vel.y, vel.x), turn = Math.atan2(Math.sin(ang - prevAng), Math.cos(ang - prevAng)); prevAng = ang;
+    bank += (THREE.MathUtils.clamp(-turn * 16, -0.6, 0.6) - bank) * 0.08 * k;
+    hoverTilt += ((hovering ? 1 : 0) - hoverTilt) * 0.05 * k;
+    if (sp > 0.6 && !hovering) dir3.set(vel.x, -vel.y * 0.8, sp * 0.35).normalize();
+    else dir3.set(faceSide, 0, 0.45).normalize();
+    look.lerp(dir3, Math.min(1, 0.12 * k)).normalize();
+    tmp.copy(rig.position).add(look); rig.lookAt(tmp); rig.rotateZ(bank * (1 - hoverTilt));
+
+    // atmosphere follows the dragon
+    const px = targetPx() * unit;
+    glow.position.set(rig.position.x, rig.position.y, -2);
+    const gs = px * (1.6 + 0.15 * Math.sin(t * 1.3)) + fireLight.intensity * px * 0.012;
+    glow.scale.set(gs, gs, 1);
+    for (const m of mists) {
+      const u = m.userData, s = px * 1.4;
+      tmp.set(rig.position.x + u.ox * s * 0.5, rig.position.y + u.oy * s * 0.5, u.oz);
+      m.position.lerp(tmp, Math.min(1, u.lag * k));
+      m.scale.set(s, s * 0.6, 1); m.material.rotation += u.spin * k;
+    }
+    if (Math.random() < 0.6 * k) {
+      tmp.set(rig.position.x + (Math.random() - 0.5) * px * 0.6, rig.position.y + (Math.random() - 0.5) * px * 0.3, (Math.random() - 0.5) * 2);
+      emit(embers, tmp, dir3.set((Math.random() - 0.5) * unit * 20, unit * (10 + Math.random() * 20), 0), 1.2 + Math.random());
+    }
+    stepParticles(fire, dt, 0.975, unit * 60);
+    stepParticles(embers, dt, 0.985, unit * 8);
+    fire.p.material.size = px * 0.1;
+    embers.p.material.size = px * 0.025;
+
+    dragonModel.position.lerp(current === acts.idle ? offIdle : offFly, Math.min(1, 0.06 * k));
+    mixer.update(dt * (active ? 1.3 : 1));
     renderer.render(scene, cam);
   };
   requestAnimationFrame(frame);
