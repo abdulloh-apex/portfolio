@@ -23,6 +23,8 @@
 <link rel="preload" href="assets/motion/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/motion/apple.css?v=1">
 <link rel="stylesheet" href="assets/motion/loader.css?v=1">
+<link rel="stylesheet" href="assets/motion/ideas.css?v=1">
+<script type="module" src="assets/motion/ideas.js?v=1"></script>
 <script defer src="assets/motion/loader.js?v=1"></script>
 <script>
   // Hide the hero until the intro runs, but never for longer than a moment.
@@ -58,6 +60,7 @@
     <a href="#security" data-scroll>Cyber security</a>
     <a href="#projects" data-scroll>Projects</a>
     <a href="#goals" data-scroll>Goals</a>
+    <a href="#ideas" data-scroll>Ideas</a>
     <span class="nav-ink" aria-hidden="true"></span>
   </nav>
   <div class="header-end">
@@ -75,6 +78,7 @@
     <a href="#security" data-scroll>Cyber security</a>
     <a href="#projects" data-scroll>Projects</a>
     <a href="#goals" data-scroll>Goals</a>
+    <a href="#ideas" data-scroll>Ideas</a>
     <a href="#connect" data-scroll>Contact</a>
   </nav>
   <!--SOCIAL_ROUND-->
@@ -441,6 +445,49 @@
         <h3>Keep building</h3>
         <p>I will continue conceiving games and websites, refining my craft with every project and deepening my understanding of programming and software design, so that I create work people genuinely enjoy using and returning to.</p>
       </article>
+    </div>
+  </div>
+</section>
+
+<!-- Game ideas --------------------------------------------------------->
+<section class="section ideas" id="ideas" aria-labelledby="ideas-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="h2" id="ideas-title" data-split>Game ideas</h2>
+      <p class="lead" data-reveal>Have an idea for a game? Share it here. Everyone can read the ideas, like their favourites, and the best ones might become my next game.</p>
+    </div>
+    <div class="ideas-grid">
+      <form class="idea-form" id="idea-form" novalidate>
+        <h3>Share your idea</h3>
+        <div class="idea-field">
+          <label for="idea-name">Your name</label>
+          <input id="idea-name" name="name" type="text" maxlength="40" autocomplete="nickname" placeholder="What should we call you?" required>
+        </div>
+        <div class="idea-field">
+          <label for="idea-email">Your email</label>
+          <input id="idea-email" name="email" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" required>
+          <p class="idea-hint"><b>Private.</b> Only I can see your email. It never shows on the board.</p>
+        </div>
+        <div class="idea-field">
+          <label for="idea-text">Your game idea</label>
+          <textarea id="idea-text" name="idea" maxlength="4000" placeholder="Describe the game: how it plays, what makes it fun, anything you like." required></textarea>
+          <p class="idea-hint idea-count">0 / 4000</p>
+        </div>
+        <input class="idea-trap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="idea-send" type="submit">Share my idea</button>
+        <p class="idea-msg" role="status" aria-live="polite"></p>
+      </form>
+      <div class="ideas-wall">
+        <div class="ideas-bar">
+          <span id="ideas-count">Loading ideas</span>
+          <div class="ideas-sort" role="group" aria-label="Sort ideas">
+            <button type="button" data-sort="new" aria-pressed="true">Newest</button>
+            <button type="button" data-sort="top" aria-pressed="false">Most liked</button>
+          </div>
+        </div>
+        <p class="ideas-owner" hidden>Owner view: you can see emails and delete ideas. Visitors only see names and ideas.</p>
+        <ol class="ideas-list" id="ideas-list" aria-live="polite"></ol>
+      </div>
     </div>
   </div>
 </section>
