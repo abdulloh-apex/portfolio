@@ -42,7 +42,7 @@
   probe.remove();
 
   // ---- Build the SVG -------------------------------------------------------
-  const R = 22;                 // bead radius
+  const R = 25;                 // bead radius
   const PX = 20;                // glass padding left and right of the links
   const PH = 44;                // glass height
   const M = 60;                 // margin round the drawing
@@ -52,11 +52,11 @@
   svg.innerHTML = `
     <defs>
       <filter id="flowGoo" x="-20%" y="-60%" width="140%" height="260%" color-interpolation-filters="sRGB">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/>
+        <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/>
         <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/>
       </filter>
       <filter id="flowRim" x="-20%" y="-60%" width="140%" height="260%" color-interpolation-filters="sRGB">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/>
+        <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/>
         <feColorMatrix in="b" mode="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 22 -10" result="g"/>
         <feMorphology in="g" operator="erode" radius="1.1" result="e"/>
         <feComposite in="g" in2="e" operator="out"/>
@@ -75,7 +75,7 @@
       <linearGradient id="flowSweep" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
       </linearGradient>
-      <g id="flowShape"><rect class="fp"/><ellipse class="fb"/></g>
+      <g id="flowShape"><rect class="fp"/><ellipse class="ff"/><ellipse class="fb"/></g>
       <mask id="flowMask" maskUnits="userSpaceOnUse"><g filter="url(#flowGoo)" fill="#fff"><use href="#flowShape"/></g></mask>
       <mask id="flowRimMask" maskUnits="userSpaceOnUse"><rect class="fm" fill="url(#flowRimFade)"/></mask>
     </defs>
@@ -90,7 +90,7 @@
   nav.prepend(svg);
   nav.classList.add('has-flow');
   const $ = (s) => svg.querySelector(s);
-  const pill = $('.fp'), bead = $('.fb'), glass = $('.fglass'), light = $('.flight'), halo = $('.fhalo');
+  const pill = $('.fp'), foot = $('.ff'), bead = $('.fb'), glass = $('.fglass'), light = $('.flight'), halo = $('.fhalo');
   const sweep = $('.fsweep'), ring = $('.fring'), rimMaskRect = $('.fm');
 
   const icon = document.createElement('div');
@@ -190,6 +190,10 @@
     const rx = ry * (1 + 0.9 * travel);
     bead.setAttribute('cx', bx); bead.setAttribute('cy', cy);
     bead.setAttribute('rx', d <= 0.001 ? 0 : rx); bead.setAttribute('ry', d <= 0.001 ? 0 : ry);
+    // wide shoulder where the bead melts into the bar
+    const k = Math.min(1, d);
+    foot.setAttribute('cx', bx); foot.setAttribute('cy', by0 - 4);
+    foot.setAttribute('rx', k <= 0.001 ? 0 : R * (1.25 + 1.05 * k) * (1 + 0.5 * travel)); foot.setAttribute('ry', k <= 0.001 ? 0 : 6 + 9 * k);
     const c = `rgb(${col.map((v) => Math.round(v)).join(',')})`;
     const vis = cur >= 0 ? Math.min(1, d * 1.4) : Math.min(1, d);
     light.setAttribute('cx', bx); light.setAttribute('cy', cy - 2); light.setAttribute('r', R * 1.7);
