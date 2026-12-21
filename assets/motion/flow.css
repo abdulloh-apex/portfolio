@@ -30,6 +30,8 @@
   z-index: 0;
   pointer-events: none;
   overflow: visible;
+  max-width: none !important;
+  max-height: none !important;
 }
 .flow-icon {
   position: absolute;
