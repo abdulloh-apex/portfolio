@@ -87,6 +87,91 @@
     }
   });
 
+
+  /* 7b. Letters, words, buttons, icons and cards push away from the pointer, then spring back.
+     Each piece gets one additive animation on `translate`, so the site's own hover lifts and
+     animations still work underneath it. */
+  if (!reduced) {
+    const TEXT = 'h1,h2,h3,h4,h5,p,li,dt,dd,figcaption,blockquote,label';
+    const ELEM = 'a,button,.pill,.icon-btn,img,figure,article,.game,.link-card,.hub-shot,.medal-card';
+    const SKIP = '.mx-marquee,.stage,canvas,input,textarea,select,.mx-credit,[contenteditable]';
+    const R = 120, state = new Map(), prepared = new WeakSet();
+    let ptr = null, moved = 0;
+    const leafs = (el) => [...el.querySelectorAll('span,div,em,strong,b,i')].filter((n) => !n.children.length && n.textContent.trim() && n.textContent.length <= 24);
+    const splitText = (el, chars) => {
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() && !n.parentElement.closest('svg,script,style,.mx-w') ? 1 : 2) });
+      const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+      for (const n of nodes) {
+        const frag = document.createDocumentFragment();
+        for (const part of n.textContent.split(/(\s+)/)) {
+          if (!part) continue;
+          if (/^\s+$/.test(part)) { frag.append(part); continue; }
+          const w = document.createElement('span'); w.className = 'mx-w';
+          if (chars) for (const ch of part) { const c = document.createElement('span'); c.className = 'mx-c'; c.textContent = ch; w.append(c); }
+          else w.textContent = part;
+          frag.append(w);
+        }
+        n.replaceWith(frag);
+      }
+    };
+    const piecesOf = (tb) => {
+      if (tb.closest('[data-split]:not([data-revealed])')) return [];
+      if (!prepared.has(tb)) {
+        prepared.add(tb);
+        const have = leafs(tb), len = tb.textContent.replace(/\s/g, '').length;
+        const covered = have.reduce((a, n) => a + n.textContent.replace(/\s/g, '').length, 0);
+        if (len && len < 1500 && covered < len * 0.7) splitText(tb, /^H[1-5]$/.test(tb.tagName));
+      }
+      return [...tb.querySelectorAll('.mx-c')].length ? [...tb.querySelectorAll('.mx-c')] : leafs(tb);
+    };
+    const add = (el, max) => {
+      if (state.has(el) || state.size > 500) return;
+      if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
+      state.set(el, { x: 0, y: 0, vx: 0, vy: 0, max, a: null });
+    };
+    const elemMax = (el) => { const r = el.getBoundingClientRect(), w = Math.max(r.width, r.height); return w < 90 ? 14 : w < 260 ? 9 : w < 600 ? 5 : 0; };
+    const gather = () => {
+      const seen = new Set();
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 8) * Math.PI * 2, rr = i ? R * 0.55 : 0;
+        const hit = document.elementFromPoint(ptr.x + Math.cos(a) * rr, ptr.y + Math.sin(a) * rr);
+        if (!hit || seen.has(hit) || hit.closest(SKIP)) continue; seen.add(hit);
+        const tb = hit.closest(TEXT);
+        if (tb && tb.textContent.length < 1500) for (const p of piecesOf(tb)) add(p, p.classList.contains('mx-c') || p.textContent.length <= 2 ? 22 : 14);
+        const eb = hit.closest(ELEM);
+        if (eb && !(tb && tb.contains(eb) && eb.tagName === 'A' && eb.textContent.trim())) { const m = elemMax(eb); if (m) add(eb, m); }
+      }
+    };
+    addEventListener('pointermove', (e) => { ptr = { x: e.clientX, y: e.clientY }; moved = performance.now(); }, { passive: true });
+    document.addEventListener('pointerleave', () => (ptr = null));
+    addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') ptr = null; });
+    addEventListener('blur', () => (ptr = null));
+    const tick = (now) => {
+      requestAnimationFrame(tick);
+      if (ptr && now - moved < 1200) gather();
+      if (!state.size) return;
+      const rows = [];
+      for (const [el, s] of state) {   // read everything first, then write, so the page lays out once
+        if (!el.isConnected) { state.delete(el); continue; }
+        const r = el.getBoundingClientRect();
+        rows.push([el, s, r.left + r.width / 2 - s.x, r.top + r.height / 2 - s.y]);
+      }
+      for (const [el, s, cx, cy] of rows) {
+        let tx = 0, ty = 0;
+        if (ptr) { const dx = cx - ptr.x, dy = cy - ptr.y, d = Math.hypot(dx, dy) || 1;
+          if (d < R) { const f = (1 - d / R) ** 1.6 * s.max; tx = (dx / d) * f; ty = (dy / d) * f; } }
+        s.vx = (s.vx + (tx - s.x) * 0.16) * 0.74; s.vy = (s.vy + (ty - s.y) * 0.16) * 0.74;
+        s.x += s.vx; s.y += s.vy;
+        if (!tx && !ty && Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.vx) + Math.abs(s.vy) < 0.08) {
+          if (s.a) s.a.cancel(); state.delete(el); continue;
+        }
+        const v = `${s.x.toFixed(2)}px ${s.y.toFixed(2)}px`, kf = [{ translate: v }, { translate: v }];
+        if (!s.a) s.a = el.animate(kf, { duration: 1, fill: 'forwards', composite: 'add' }); else s.a.effect.setKeyframes(kf);
+      }
+    };
+    requestAnimationFrame(tick);
+  }
+
   if (!fine) return;
 
   /* 7. Soft light that follows the pointer */
@@ -104,8 +189,4 @@
       m.style.transform = `perspective(900px) rotateY(${(u - .5) * 8}deg) rotateX(${(.5 - v) * 6}deg)`; m.style.setProperty('--mx', u * 100 + '%'); m.style.setProperty('--my', v * 100 + '%'); });
     g.addEventListener('pointerleave', () => { m.style.transform = ''; }); }
 
-  /* 9. Buttons lean toward the pointer */
-  for (const p of $$('.pill')) {
-    p.addEventListener('pointermove', (e) => { const r = p.getBoundingClientRect(); p.style.translate = `${(e.clientX - r.left - r.width / 2) * .18}px ${(e.clientY - r.top - r.height / 2) * .25}px`; });
-    p.addEventListener('pointerleave', () => { p.style.translate = ''; }); }
 })();

@@ -7,7 +7,20 @@ import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/libs/meshopt_decoder.module.js';
 
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+// The hero's AD emblem is the page's own 3D piece, so it always comes first: the dragon waits until the
+// emblem is up (or has fallen back to its picture), and steps aside if the emblem ever loses its 3D context.
+function emblemSettled() {
+  const em = document.getElementById('emblem'), root = document.documentElement;
+  const ok = () => !em || em.classList.contains('is-ready') || root.classList.contains('no-webgl');
+  return new Promise((res) => {
+    if (ok()) return res();
+    const mo = new MutationObserver(() => { if (ok()) { mo.disconnect(); res(); } });
+    if (em) mo.observe(em, { attributes: true, attributeFilter: ['class'] });
+    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+    setTimeout(() => { mo.disconnect(); res(); }, 7000);
+  });
+}
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) emblemSettled().then(start);
 
 function softTexture(stops, size = 128) {
   const c = document.createElement('canvas'); c.width = c.height = size;
@@ -34,7 +47,17 @@ function start() {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'low-power' }); }
   catch { cv.remove(); return; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
+  let dead = false;
+  const em = document.getElementById('emblem');
+  if (em) {
+    em.addEventListener('webglcontextlost', () => {
+      // free the GPU for the emblem, and if it can't come back, show its picture instead of a blank space
+      dead = true; try { renderer.dispose(); renderer.forceContextLoss(); } catch {} cv.remove();
+      let back = false; em.addEventListener('webglcontextrestored', () => (back = true), { once: true });
+      setTimeout(() => { if (!back) { em.classList.remove('is-ready'); document.documentElement.classList.add('no-webgl'); } }, 2500);
+    }, { once: true });
+  }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.25;
@@ -46,10 +69,17 @@ function start() {
   const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(6, 10, 12); scene.add(key);
   const rim = new THREE.DirectionalLight(0x5b8cff, 4); rim.position.set(-10, 5, -8); scene.add(rim);
   const fireLight = new THREE.PointLight(0x7cc4ff, 0, 18); scene.add(fireLight);
+  {
+    const env = new THREE.Scene(), box = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: 0x02060f, side: THREE.BackSide }));
+    env.add(box);
+    const panel = (w, h, hex, p, at) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(p), side: THREE.DoubleSide })); m.position.set(...at); m.lookAt(0, 0, 0); env.add(m); };
+    panel(8, 2, 0xdfe9ff, 3, [0, 7, 3]); panel(1.5, 8, 0x5b86f0, 4, [7, 0, 1]); panel(1.5, 8, 0xbcd0ff, 2, [-7, 1, 2]); panel(10, 4, 0x1d3c8c, 1.5, [0, -6, 2]);
+    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.04).texture; pm.dispose();
+  }
 
   let W = 0, H = 0, unit = 1;
   const rig = new THREE.Group(); scene.add(rig);
-  let pivot = null, dragonModel = null, span = 1, mixer = null, current = null, mouthBone = null;
+  let pivot = null, dragonModel = null, span = 1, mixer = null, current = null, mouthBone = null, jaw = null, jawRest = null, jawOpen = 0;
   const acts = {}, offFly = new THREE.Vector3(), offIdle = new THREE.Vector3();
   const targetPx = () => (W < 760 ? 220 : 380);
   const fit = () => { if (pivot) pivot.scale.setScalar((targetPx() * unit) / span); };
@@ -105,9 +135,10 @@ function start() {
       model.traverse((o) => {
         if (o.isMesh) {
           o.frustumCulled = false;
-          const m = o.material; m.map = blueTex; m.metalness = Math.min(m.metalness, 0.25); m.needsUpdate = true;
+          const m = o.material; m.map = blueTex; m.metalness = Math.min(m.metalness, 0.25); m.envMapIntensity = 0.7; m.needsUpdate = true;
         }
         if (/^firebreath/i.test(o.name)) mouthBone = o;
+        if (/^jaw_?01/i.test(o.name)) jaw = o;
       });
       if (!mouthBone) model.traverse((o) => { if (!mouthBone && /^head/i.test(o.name)) mouthBone = o; });
       mixer = new THREE.AnimationMixer(model);
@@ -121,9 +152,9 @@ function start() {
         }
         return { off: c.multiplyScalar(-0.25), w };
       };
-      const mf = measure(acts.fly); span = mf.w; offFly.copy(mf.off);
-      if (acts.idle) offIdle.copy(measure(acts.idle).off); else offIdle.copy(mf.off);
+      const mf = measure(acts.fly); span = mf.w; offFly.copy(mf.off); offIdle.copy(mf.off);
       mixer.stopAllAction(); mixer.setTime(0); current = null; play('fly', 0);
+      if (jaw) jawRest = jaw.quaternion.clone();
       model.position.copy(offFly); dragonModel = model;
       pivot = new THREE.Group(); pivot.add(model); rig.add(pivot); fit();
       next();
@@ -169,7 +200,7 @@ function start() {
   const frame = (now) => {
     requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05);
-    if (!vis || !pivot) return;
+    if (dead || !vis || !pivot) return;
     const k = dt * 60; t += dt; timer -= dt;
     const active = mouse && now - lastMove < 2600 && mode !== 'breath';
     let hovering = false;
@@ -197,10 +228,10 @@ function start() {
       play('fly');
     } else if (mode === 'rest' || mode === 'breath') {
       const d = steer(anchor.x, anchor.y + Math.sin(t * 1.6) * 10, 3.5, 0.05, k);
-      if (d < 80) { hovering = true; vel.multiplyScalar(Math.pow(0.9, k)); play('idle', 0.8); } else play('fly');
+      if (d < 80) { hovering = true; vel.multiplyScalar(Math.pow(0.9, k)); }
       if (mode === 'breath' && hovering) {
         phase += dt;
-        if (phase > 1 && phase < 3.8 && mouthBone) {
+        if (phase > 1.15 && phase < 3.9 && mouthBone) {
           mouthBone.getWorldPosition(mouth);
           for (let i = 0; i < 4; i++) {
             dir3.set(faceSide * (6 + Math.random() * 3), -1.2 - Math.random() * 1.2, (Math.random() - 0.3) * 2).multiplyScalar(unit * 55);
@@ -212,7 +243,9 @@ function start() {
         if (phase > 5) timer = 0;
       }
     }
-    if (!(mode === 'breath' && phase > 1 && phase < 3.8)) fireLight.intensity *= Math.pow(0.85, k);
+    const roaring = mode === 'breath' && hovering && phase > 0.7 && phase < 4.1;
+    if (!(mode === 'breath' && phase > 1.15 && phase < 3.9)) fireLight.intensity *= Math.pow(0.85, k);
+    jawOpen += ((roaring ? 1 : 0) - jawOpen) * Math.min(1, 0.12 * k);
     if (timer <= 0 && !active) next();
 
     pos.x += vel.x * k; pos.y += vel.y * k;
@@ -251,7 +284,9 @@ function start() {
     embers.p.material.size = px * 0.025;
 
     dragonModel.position.lerp(current === acts.idle ? offIdle : offFly, Math.min(1, 0.06 * k));
-    mixer.update(dt * (active ? 1.3 : 1));
+    if (jaw && jawRest) jaw.quaternion.copy(jawRest);
+    mixer.update(dt * (active ? 2.7 : mode === 'dive' && phase === 1 ? 1.4 : 2.1));
+    if (jaw && jawOpen > 0.01) jaw.rotateX(-0.75 * jawOpen);
     renderer.render(scene, cam);
   };
   requestAnimationFrame(frame);
