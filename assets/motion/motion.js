@@ -24,6 +24,10 @@
   band('projects', ['AD Games', 'Rift Rush', 'Block Burst', 'Gem Merge', 'Sky Stack', 'Crown Chess', 'Judo Clash', 'Rift Kart', 'Sky Rift Obby', 'Shadow Manor', 'Crown Pool', 'Crown Dash'], false);
   band('goals', ['Cyber security', 'Judo', 'Building games', 'Formal English', 'Uzbekistan to the US', 'Always learning'], true);
 
+  /* Credit for the 3D dragon model */
+  const foot = document.querySelector('footer, [role="contentinfo"]');
+  if (foot) { const c = document.createElement('p'); c.className = 'mx-credit'; c.textContent = 'Dragon model: Animated Monsters by Quaternius (CC0).'; foot.append(c); }
+
   /* 3. Scroll progress bar */
   const bar = document.createElement('div'); bar.className = 'mx-progress'; document.body.append(bar);
   const onScroll = () => { const h = document.documentElement; bar.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`; };
