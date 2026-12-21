@@ -75,8 +75,13 @@
       <linearGradient id="flowSweep" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
       </linearGradient>
-      <g id="flowShape"><rect class="fp"/><ellipse class="ff"/><ellipse class="fb"/></g>
-      <mask id="flowMask" maskUnits="userSpaceOnUse"><g filter="url(#flowGoo)" fill="#fff"><use href="#flowShape"/></g></mask>
+      <filter id="flowEdge" x="-20%" y="-60%" width="140%" height="260%" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceGraphic" mode="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0" result="g"/>
+        <feMorphology in="g" operator="erode" radius="1.1" result="e"/>
+        <feComposite in="g" in2="e" operator="out"/>
+      </filter>
+      <g id="flowShape"><rect class="fp" fill="#fff"/><g filter="url(#flowGoo)" fill="#fff"><rect class="fs"/><ellipse class="ff"/><ellipse class="fb"/></g></g>
+      <mask id="flowMask" maskUnits="userSpaceOnUse"><use href="#flowShape"/></mask>
       <mask id="flowRimMask" maskUnits="userSpaceOnUse"><rect class="fm" fill="url(#flowRimFade)"/></mask>
     </defs>
     <circle class="fhalo" fill="url(#flowHalo)"/>
@@ -85,12 +90,12 @@
       <circle class="flight" fill="url(#flowLight)"/>
       <rect class="fsweep" fill="url(#flowSweep)"/>
     </g>
-    <g mask="url(#flowRimMask)" opacity=".6"><g filter="url(#flowRim)"><use href="#flowShape"/></g></g>
+    <g mask="url(#flowRimMask)" opacity=".6"><g filter="url(#flowEdge)"><use href="#flowShape"/></g></g>
     <circle class="fring" fill="none" stroke-width="1.4"/>`;
   nav.prepend(svg);
   nav.classList.add('has-flow');
   const $ = (s) => svg.querySelector(s);
-  const pill = $('.fp'), foot = $('.ff'), bead = $('.fb'), glass = $('.fglass'), light = $('.flight'), halo = $('.fhalo');
+  const pill = $('.fp'), strip = $('.fs'), foot = $('.ff'), bead = $('.fb'), glass = $('.fglass'), light = $('.flight'), halo = $('.fhalo');
   const sweep = $('.fsweep'), ring = $('.fring'), rimMaskRect = $('.fm');
 
   const icon = document.createElement('div');
@@ -115,6 +120,9 @@
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const py = pillTop + oy;
     for (const el of [pill]) { el.setAttribute('x', M); el.setAttribute('y', py); el.setAttribute('width', w + 2 * PX); el.setAttribute('height', PH); el.setAttribute('rx', PH / 2); }
+    // the melting part only uses the straight middle of the bar, so the round ends stay clean
+    strip.setAttribute('x', M + PH / 2 + 4); strip.setAttribute('y', py + PH * 0.3);
+    strip.setAttribute('width', Math.max(0, w + 2 * PX - PH - 8)); strip.setAttribute('height', PH * 0.7);
     for (const el of [glass, rimMaskRect]) { el.setAttribute('x', 0); el.setAttribute('y', 0); el.setAttribute('width', W); el.setAttribute('height', H); }
     rimMaskRect.setAttribute('y', py - 2); rimMaskRect.setAttribute('height', PH + 2 * R + 14);
     sweep.setAttribute('y', py - 4); sweep.setAttribute('height', PH + 2 * R + 14); sweep.setAttribute('width', 120);
