@@ -22,7 +22,7 @@
     m.innerHTML = `<div>${row}${row}</div>`; at.before(m);
   };
   band('projects', ['AD Games', 'Rift Rush', 'Block Burst', 'Gem Merge', 'Sky Stack', 'Crown Chess', 'Judo Clash', 'Rift Kart', 'Sky Rift Obby', 'Shadow Manor', 'Crown Pool', 'Crown Dash'], false);
-  band('goals', ['Cyber security', 'Judo', 'Building games', 'Formal English', 'Uzbekistan to the US', 'Always learning'], true);
+  band('goals', ['Cyber security', 'Judo', 'Building games', 'Improving my English', 'Uzbekistan to the US', 'Always learning'], true);
 
   /* Credit for the 3D dragon model */
   const foot = document.querySelector('footer, [role="contentinfo"]');
