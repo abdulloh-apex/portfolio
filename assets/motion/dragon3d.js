@@ -12,6 +12,7 @@ let box = null;
 window.__dragonLog = (m) => {
   const line = `${(performance.now() / 1000).toFixed(1)}s  ${m}`;
   lines.push(line); if (lines.length > 14) lines.shift();
+  if (/dragon running/.test(m) && !window.__dragonReady) { window.__dragonReady = true; window.dispatchEvent(new Event('ad-dragon-ready')); }
   if (debug) console.log('[dragon]', m);
   if (!debug) return;
   if (!box) {
