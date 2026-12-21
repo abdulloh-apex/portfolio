@@ -20,7 +20,7 @@
   addEventListener('pointerdown', (e) => { mouse = { x: e.clientX, y: e.clientY }; lastMove = performance.now();
     if (Math.hypot(e.clientX - head.x, e.clientY - head.y) < 140 * S) loop = 70; });
 
-  const width = (i) => { const u = i / (N - 1); const w = u < .08 ? 10 + u * 40 : 13.5 * Math.sin(Math.PI * Math.min(1, (u - .02) * 1.15)) + 1.2; return Math.max(1.2, w) * S; };
+  const width = (i) => { const u = i / (N - 1); const w = u < .08 ? 10 + u * 40 : 11.5 * Math.sin(Math.PI * Math.min(1, (u - .02) * 1.15)) + 1.2; return Math.max(1.2, w) * S; };
 
   function step(now) {
     t += 1;
@@ -28,13 +28,13 @@
     let tx, ty;
     const active = mouse && now - lastMove < 2600;
     if (active) { const r = 70 * S, k = t * .045; tx = mouse.x + Math.cos(k) * r; ty = mouse.y + Math.sin(k * 1.3) * r * .7; }
-    else { tx = W * (.5 + .42 * Math.sin(t * .0021) * Math.cos(t * .0013)); ty = H * (.5 + .36 * Math.sin(t * .0031 + 1.2)); }
+    else { tx = W * (.5 + .4 * Math.sin(t * .0047) + .06 * Math.sin(t * .019)); ty = H * (.5 + .34 * Math.sin(t * .0069 + 1.2) + .05 * Math.cos(t * .023)); }
     const sp = (active ? 4.6 : 2.6) * S;
     let dx = tx - head.x, dy = ty - head.y; const d = Math.hypot(dx, dy) || 1;
     vx += (dx / d * sp - vx) * .045; vy += (dy / d * sp - vy) * .045;
     if (loop > 0) { const ang = Math.atan2(vy, vx) + .16; const m = Math.hypot(vx, vy) + .15; vx = Math.cos(ang) * m; vy = Math.sin(ang) * m; loop--; }
     // gentle swim wave
-    const n = Math.hypot(vx, vy) || 1, wav = Math.sin(t * .12) * .9 * S;
+    const n = Math.hypot(vx, vy) || 1, wav = Math.sin(t * .07) * 3.2 * S;
     head.x += vx + (-vy / n) * wav; head.y += vy + (vx / n) * wav;
     head.a = Math.atan2(vy, vx);
     for (let i = 1; i < N; i++) { const p = seg[i - 1], s = seg[i]; const ax = s.x - p.x, ay = s.y - p.y, l = Math.hypot(ax, ay) || 1; const g = GAP * S;
@@ -49,9 +49,9 @@
   function leg(i, flip, ph) {
     const s = seg[i], w = width(i), sw = Math.sin(t * .18 + ph) * .6;
     const ba = s.a + (Math.PI / 2) * flip, bx = s.x + Math.cos(ba) * w * .8, by = s.y + Math.sin(ba) * w * .8;
-    const ka = s.a + Math.PI + flip * (1.1 + sw * .4), kx = bx + Math.cos(ka) * 13 * S, ky = by + Math.sin(ka) * 13 * S;
-    const fa = ka - flip * .8, fx = kx + Math.cos(fa) * 10 * S, fy = ky + Math.sin(fa) * 10 * S;
-    x.lineCap = 'round'; x.strokeStyle = '#1e3a8a'; x.lineWidth = 4.2 * S;
+    const ka = s.a + Math.PI + flip * (1.1 + sw * .4), kx = bx + Math.cos(ka) * 20 * S, ky = by + Math.sin(ka) * 20 * S;
+    const fa = ka - flip * .8, fx = kx + Math.cos(fa) * 13 * S, fy = ky + Math.sin(fa) * 13 * S;
+    x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#2f6fe8'; x.lineWidth = 4.6 * S;
     x.beginPath(); x.moveTo(bx, by); x.lineTo(kx, ky); x.lineTo(fx, fy); x.stroke();
     x.strokeStyle = '#cfe3ff'; x.lineWidth = 1.2 * S;
     for (const c of [-.5, 0, .5]) { x.beginPath(); x.moveTo(fx, fy); x.lineTo(fx + Math.cos(fa + c) * 5 * S, fy + Math.sin(fa + c) * 5 * S); x.stroke(); }
@@ -62,7 +62,6 @@
     // sparkle trail from the tail
     for (const p of trail) { x.fillStyle = `rgba(150,200,255,${p.l * .7})`; x.beginPath(); x.arc(p.x, p.y, 1.6 * S * p.l + .4, 0, 7); x.fill(); }
     // legs under the body
-    leg(9, 1, 0); leg(9, -1, Math.PI); leg(27, 1, Math.PI); leg(27, -1, 0);
     // body outline
     const L = [], R = [];
     for (let i = 0; i < N; i++) { L.push(side(i, 1)); R.push(side(i, -1)); }
@@ -90,8 +89,9 @@
     { const s = seg[N - 1], a = s.a + Math.PI; x.fillStyle = 'rgba(125,211,252,.85)';
       x.beginPath(); x.moveTo(s.x, s.y); x.quadraticCurveTo(s.x + Math.cos(a + .9) * 20 * S, s.y + Math.sin(a + .9) * 20 * S, s.x + Math.cos(a) * 26 * S, s.y + Math.sin(a) * 26 * S);
       x.quadraticCurveTo(s.x + Math.cos(a - .9) * 20 * S, s.y + Math.sin(a - .9) * 20 * S, s.x, s.y); x.fill(); }
+    leg(9, 1, 0); leg(9, -1, Math.PI); leg(27, 1, Math.PI); leg(27, -1, 0);
     // head
-    x.save(); x.translate(head.x, head.y); x.rotate(head.a); x.scale(S, S);
+    x.save(); x.translate(head.x, head.y); x.rotate(head.a); x.scale(S * 1.45, S * 1.45);
     // whiskers
     x.strokeStyle = 'rgba(186,230,253,.8)'; x.lineWidth = 1.1;
     for (const f of [1, -1]) { x.beginPath(); x.moveTo(14, 4 * f);
