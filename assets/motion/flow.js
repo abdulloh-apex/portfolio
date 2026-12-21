@@ -192,8 +192,12 @@
     bead.setAttribute('rx', d <= 0.001 ? 0 : rx); bead.setAttribute('ry', d <= 0.001 ? 0 : ry);
     // wide shoulder where the bead melts into the bar
     const k = Math.min(1, d);
-    foot.setAttribute('cx', bx); foot.setAttribute('cy', by0 - 4);
-    foot.setAttribute('rx', k <= 0.001 ? 0 : R * (1.25 + 1.05 * k) * (1 + 0.5 * travel)); foot.setAttribute('ry', k <= 0.001 ? 0 : 6 + 9 * k);
+    // keep the shoulder on the straight part of the bar, so the round ends stay clean
+    const fr = R * (1.25 + 1.05 * k) * (1 + 0.5 * travel);
+    const L = M + PH / 2 + 4, Rt = W - M - PH / 2 - 4;
+    const fa = Math.min(bx - R * 0.6, Math.max(L, bx - fr)), fb = Math.max(bx + R * 0.6, Math.min(Rt, bx + fr));
+    foot.setAttribute('cx', (fa + fb) / 2); foot.setAttribute('cy', by0 - 4);
+    foot.setAttribute('rx', k <= 0.001 ? 0 : (fb - fa) / 2); foot.setAttribute('ry', k <= 0.001 ? 0 : 6 + 9 * k);
     const c = `rgb(${col.map((v) => Math.round(v)).join(',')})`;
     const vis = cur >= 0 ? Math.min(1, d * 1.4) : Math.min(1, d);
     light.setAttribute('cx', bx); light.setAttribute('cy', cy - 2); light.setAttribute('r', R * 1.7);
