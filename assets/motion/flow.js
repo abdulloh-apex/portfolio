@@ -42,7 +42,7 @@
   probe.remove();
 
   // ---- Build the SVG -------------------------------------------------------
-  const R = 20;                 // bead radius
+  const R = 22;                 // bead radius
   const PX = 20;                // glass padding left and right of the links
   const PH = 44;                // glass height
   const M = 60;                 // margin round the drawing
@@ -185,7 +185,7 @@
     const bx = x + ox, by0 = pillBot + oy;
     const d = Math.max(0, depth);
     const travel = move && move.from >= 0 && move.to >= 0 ? Math.sin(Math.PI * clamp(((now - move.t0) / move.D - 0.15) / 0.7, 0, 1)) : 0;
-    const cy = by0 - R * 0.35 + d * (R - 3 + R * 0.35);
+    const cy = by0 - R * 0.35 + d * (R + 3 + R * 0.35);
     const ry = R * (0.55 + 0.45 * Math.min(1, d));
     const rx = ry * (1 + 0.9 * travel);
     bead.setAttribute('cx', bx); bead.setAttribute('cy', cy);
