@@ -236,6 +236,9 @@
   layout();
   const i0 = activeIndex();
   if (i0 >= 0) { cur = -1; go(i0); }
-  addEventListener('resize', () => { layout(); if (cur >= 0) { x = centers[cur]; draw(performance.now()); } });
+  function relayout() { layout(); if (cur >= 0 && !move) { x = centers[cur]; draw(performance.now()); } }
+  addEventListener('resize', relayout);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(relayout); ro.observe(nav); links.forEach((a) => ro.observe(a)); }
+  addEventListener('load', relayout);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); if (cur >= 0 && !move) { x = centers[cur]; draw(performance.now()); } });
 })();
