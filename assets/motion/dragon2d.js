@@ -2,6 +2,7 @@
 // context, weak graphics, or reduce-motion turned on). It draws frames rendered from the same
 // "Demon Dragon Full Texture" model by endlessvoidmc (CC BY 4.0, recoloured blue) on a plain 2D canvas,
 // with the same moves: cruise, circle, dive, swoop past, hover, and hover with blue fire.
+import { clear, layer } from './air.js';
 const log = (m) => window.__dragonLog?.(m);
 
 export async function start2d({ calm = false } = {}) {
@@ -15,13 +16,13 @@ export async function start2d({ calm = false } = {}) {
 
   const cv = document.createElement('canvas');
   cv.setAttribute('aria-hidden', 'true');
-  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40;transition:opacity .35s';
   document.body.append(cv);
   const g = cv.getContext('2d');
   let W = 0, H = 0, dpr = 1;
   const size = () => { dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; };
   size(); addEventListener('resize', size);
-  const targetPx = () => (W < 760 ? 230 : 400);
+  const targetPx = () => (W < 760 ? 200 : 400);
 
   // soft sprites drawn once
   const dot = (r, stops) => { const c = document.createElement('canvas'); c.width = c.height = r * 2; const x = c.getContext('2d'), gr = x.createRadialGradient(r, r, 0, r, r, r); for (const [o, s] of stops) gr.addColorStop(o, s); x.fillStyle = gr; x.fillRect(0, 0, r * 2, r * 2); return c; };
@@ -46,6 +47,7 @@ export async function start2d({ calm = false } = {}) {
   };
   next();
   const steer = (tx, ty, speed, ease, k) => {
+    [tx, ty] = clear(tx, ty, targetPx());
     if (calm) speed *= 0.5;
     const dx = tx - pos.x, dy = ty - pos.y, d = Math.hypot(dx, dy) || 1, s = Math.min(speed, d * 0.05 + 0.4);
     vel.x += ((dx / d) * s - vel.x) * ease * k; vel.y += ((dy / d) * s - vel.y) * ease * k; return d;
@@ -88,6 +90,7 @@ export async function start2d({ calm = false } = {}) {
     jaw += ((roaring ? 1 : 0) - jaw) * Math.min(1, 0.15 * k);
     if (timer <= 0 && !active) next();
     pos.x += vel.x * k; pos.y += vel.y * k;
+    layer(cv, pos.x, pos.y, targetPx());
 
     const sp = Math.hypot(vel.x, vel.y);
     if (hovering) face = pos.x < W / 2 ? 1 : -1; else if (sp > 0.6) face = vel.x >= 0 ? 1 : -1;

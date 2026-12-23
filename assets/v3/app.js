@@ -11,13 +11,15 @@ const menu = (o) => { sheet.hidden = !o; mb.setAttribute('aria-expanded', o); mb
 { const d = $('.light'), im = $('img', d); $$('[data-medal]').forEach((b) => (b.onclick = () => { im.src ||= im.dataset.src; if (!im.getAttribute('src')) im.src = im.dataset.src; d.showModal(); })); d.onclick = (e) => (e.target === d || e.target.closest('button')) && d.close(); }
 // ---- the hub picture leans towards the pointer
 { const h = $('.hub-p'); h && wide.matches && !calm && addEventListener('pointermove', (e) => { h.style.setProperty('--ry', (14 - (e.clientX / innerWidth) * 24).toFixed(1) + 'deg'); h.style.setProperty('--rx', (6 - (e.clientY / innerHeight) * 9).toFixed(1) + 'deg'); }, { passive: true }); }
+// ---- the wall of games only moves while you can see it
+new IntersectionObserver((l) => l.forEach((e) => e.target.classList.toggle('see', e.isIntersecting)), { rootMargin: '10%' }).observe($('.wall'));
 // ---- projects: one card at a time beside the arcade
 const hall = $('.hall'), cards = $$('.cards article'), pick = (i) => cards.forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.toggle('past', j < i); }); let cur = 0; pick(0);
 const goTo = (i) => { i = Math.max(0, Math.min(cards.length - 1, i)); const r = hall.getBoundingClientRect(), s = hall.offsetHeight - innerHeight; scrollTo({ top: scrollY + r.top + (i / (cards.length - 1)) * s, behavior: 'smooth' }); }; $$('[data-go]').forEach((b) => (b.onclick = () => goTo(cur + +b.dataset.go)));
 
 // ---- where are we on the page
-const boxes = $$('.stage').map((el) => ({ el, sec: el.parentElement, n: el.dataset.scene, k: el.dataset.p, p: 0 })); let sy = -1;
-const prog = (b) => { const r = b.sec.getBoundingClientRect(), H = innerHeight; b.p = b.k === 'top' ? -r.top / r.height : b.k === 'pin' ? -r.top / Math.max(1, r.height - H) : (H / 2 - r.top) / r.height; b.p = Math.max(0, Math.min(1, b.p)); };
+const boxes = $$('.stage').map((el) => ({ el, sec: el.parentElement, top: el.parentElement.querySelector('.intro'), n: el.dataset.scene, k: el.dataset.p, p: 0 })); let sy = -1;
+const prog = (b) => { const r = b.sec.getBoundingClientRect(), H = innerHeight; b.p = b.k === 'top' ? -r.top / r.height : b.k === 'pin' ? -r.top / Math.max(1, r.height - H) : ((o) => (H / 2 - r.top - o) / (r.height - o))(b.top ? b.top.offsetHeight : 0); b.p = Math.max(0, Math.min(1, b.p)); };
 function where() { bar.classList.toggle('on', !sheet.hidden || scrollY > 40); let on = ''; for (const s of secs) if (s.getBoundingClientRect().top < innerHeight * 0.45) on = s.id; $$('.bar nav a').forEach((a) => a.classList.toggle('on', a.hash === '#' + on)); if (wide.matches) { const r = hall.getBoundingClientRect(), i = Math.round(Math.max(0, Math.min(1, -r.top / (r.height - innerHeight))) * (cards.length - 1)); if (i !== cur) { cur = i; pick(i); } } } addEventListener('scroll', where, { passive: true }); addEventListener('resize', where); where();
 
 // ---- 3D

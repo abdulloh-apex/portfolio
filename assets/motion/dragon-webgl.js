@@ -6,6 +6,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/libs/meshopt_decoder.module.js';
+import { clear, layer } from './air.js';
 
 // Started by dragon3d.js, which picks this 3D dragon or the 2D backup and calls fail(reason) to switch.
 const log = (m) => window.__dragonLog?.(m);
@@ -30,7 +31,7 @@ function mistTexture(size = 256) {
 export function start(fail) {
   const cv = document.createElement('canvas');
   cv.setAttribute('aria-hidden', 'true');
-  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40;transition:opacity .35s';
   document.body.append(cv);
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false, powerPreference: 'default' }); }
@@ -65,7 +66,7 @@ export function start(fail) {
   const rig = new THREE.Group(); scene.add(rig);
   let pivot = null, dragonModel = null, span = 1, mixer = null, current = null, mouthBone = null, jaw = null, jawRest = null, jawOpen = 0;
   const acts = {}, offFly = new THREE.Vector3(), offIdle = new THREE.Vector3();
-  const targetPx = () => (W < 760 ? 220 : 380);
+  const targetPx = () => (W < 760 ? 190 : 380);
   const fit = () => { if (pivot) pivot.scale.setScalar((targetPx() * unit) / span); };
   const size = () => {
     W = innerWidth; H = innerHeight; renderer.setSize(W, H, false);
@@ -182,6 +183,7 @@ export function start(fail) {
   document.addEventListener('visibilitychange', () => (vis = !document.hidden));
 
   function steer(tx, ty, speed, ease, k) {
+    [tx, ty] = clear(tx, ty, targetPx());
     const dx = tx - pos.x, dy = ty - pos.y, d = Math.hypot(dx, dy) || 1, s = Math.min(speed, d * 0.05 + 0.4);
     vel.x += ((dx / d) * s - vel.x) * ease * k; vel.y += ((dy / d) * s - vel.y) * ease * k; return d;
   }
@@ -238,6 +240,7 @@ export function start(fail) {
     if (timer <= 0 && !active) next();
 
     pos.x += vel.x * k; pos.y += vel.y * k;
+    layer(cv, pos.x, pos.y, targetPx());
     rig.position.set((pos.x - W / 2) * unit, (H / 2 - pos.y) * unit, 0);
 
     // face the way it flies; when hovering, turn side-on toward the middle of the screen
