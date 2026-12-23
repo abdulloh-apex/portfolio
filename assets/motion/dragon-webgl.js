@@ -76,11 +76,11 @@ export function start(fail) {
 
   // Atmosphere: a soft glow behind the dragon, mist that trails it, embers, and blue fire.
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTexture([[0, 'rgba(90,150,255,0.5)'], [0.4, 'rgba(40,90,220,0.16)'], [1, 'rgba(0,0,0,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-  glow.renderOrder = -2; scene.add(glow);
+  glow.renderOrder = -2; glow.visible = false; scene.add(glow);
   const mistTex = mistTexture();
   const mists = Array.from({ length: 5 }, (_, i) => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, depthWrite: false, transparent: true, opacity: 0.6, rotation: Math.random() * 6 }));
-    s.renderOrder = -1;
+    s.renderOrder = -1; s.visible = false; // no fog behind the dragon: the page has its own night
     s.userData = { ox: (Math.random() - 0.5) * 2.2, oy: (Math.random() - 0.5) * 1.2, oz: -1.5 - i * 0.3, spin: (Math.random() - 0.5) * 0.002, lag: 0.02 + Math.random() * 0.03 };
     scene.add(s); return s;
   });

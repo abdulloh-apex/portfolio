@@ -1,0 +1,5 @@
+The places, people, plane, globe, lock, arcade and lanterns are made in code for this site (world.js, scenes.js).
+Dragon: "Demon Dragon Full Texture" by endlessvoidmc, CC BY 4.0, recoloured blue.
+Fonts: Forum (Denis Masharov) and Golos Text (Paratype), SIL Open Font License 1.1.
+Coastlines on the globe: Natural Earth, public domain, through world-atlas (ISC).
+three.js r170, MIT.
