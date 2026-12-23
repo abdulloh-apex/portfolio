@@ -23,7 +23,7 @@ const SOCIAL = [
   { id: 'github', icon: 'github', name: 'GitHub', handle: 'abdulloh-apex', href: 'https://github.com/abdulloh-apex' },
 ];
 
-const HUB = 'https://abdulloh-apex.github.io/rivals/';
+const HUB = 'https://abdulloh-apex.github.io/ad-games/';
 const GAMES = [
   { id: 'rift', size: 'xl', name: 'Rift Rush', genre: 'Arena shooter', url: HUB, desc: 'My most ambitious game: fast-paced arena duels and team battles against other players or bots, with ranked matches for those who seek a genuine challenge.' },
   { id: 'blocks', name: 'Block Burst', genre: 'Puzzle', url: HUB + 'blocks/', desc: 'Drop blocks, clear lines and chain together enormous combos.' },
