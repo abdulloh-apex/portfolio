@@ -157,7 +157,7 @@ export function start(fail) {
 
   // A different move each time, never the same one twice in a row.
   const pos = new THREE.Vector2(-300, innerHeight * 0.35), vel = new THREE.Vector2(3, 0), anchor = new THREE.Vector2();
-  let away = false, mode = 'cruise', timer = 0, phase = 0, last = '', faceSide = 1, hoverTilt = 0;
+  let mode = 'cruise', timer = 0, phase = 0, last = '', faceSide = 1, hoverTilt = 0;
   const MODES = ['cruise', 'circle', 'dive', 'breath', 'rest', 'swoop'];
   const rnd = (a, b) => a + Math.random() * (b - a);
   function next(forced) {
@@ -192,7 +192,6 @@ export function start(fail) {
     requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05);
     if (dead || !vis || !pivot) return;
-    const home = document.documentElement.classList.contains('dragon-home'); if (home) { away = true; return; } if (away) { away = false; pos.set(-220, H * 0.35); vel.set(7, 0); next('cruise'); }
     const k = dt * 60; t += dt; timer -= dt;
     const active = mouse && now - lastMove < 2600 && mode !== 'breath';
     let hovering = false;
