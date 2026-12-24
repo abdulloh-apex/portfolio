@@ -15,7 +15,7 @@ export async function start2d({ calm = false } = {}) {
   log('2D dragon running' + (calm ? ' (calm, because reduce motion is on)' : ''));
 
   const cv = document.createElement('canvas');
-  cv.setAttribute('aria-hidden', 'true');
+  cv.className = 'dragon'; cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40;transition:opacity .35s';
   document.body.append(cv);
   const g = cv.getContext('2d');
