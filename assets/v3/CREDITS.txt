@@ -1,5 +1,7 @@
-The places, people, plane, globe, lock, arcade and lanterns are made in code for this site (world.js, scenes.js, storm.js).
+The places, clothes, hair, plane, earth, mountain, lock, arcade, lanterns and the storm sea are made for this site (world.js, scenes.js, storm.js, water.js).
+People: body shapes from the MakeHuman base mesh and targets, CC0 1.0 (github.com/makehumancommunity/makehuman). Faces, clothes, hair, joints and motion made for this site.
 Dragon: "Demon Dragon Full Texture" by endlessvoidmc, CC BY 4.0, recoloured blue.
+Music: "Night sea", composed for this site. Instruments: FluidR3 GM samples by Frank Wen, packed by gleitz/midi-js-soundfonts, CC BY 3.0.
 Font: Archivo (Omnibus-Type), SIL Open Font License 1.1.
-Coastlines on the globe: Natural Earth, public domain, through world-atlas (ISC).
+Coastlines on the earth: Natural Earth, public domain, through world-atlas (ISC).
 three.js r170, MIT.

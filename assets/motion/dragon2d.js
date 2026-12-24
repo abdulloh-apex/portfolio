@@ -100,7 +100,7 @@ export async function start2d({ calm = false } = {}) {
 
     // draw
     const cw = meta.cw, ch = meta.ch, n = meta.frames, s = (targetPx() * 1.15) / cw;
-    const fi = Math.floor(flap * n) % n + (jaw > 0.5 ? n : 0);
+    const f0 = ((Math.floor(flap * n) % n) + n) % n || 0, fi = f0 + (jaw > 0.5 && meta.mouth[f0 + n] ? n : 0);
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const px = targetPx();
     g.globalCompositeOperation = 'lighter';
@@ -114,7 +114,7 @@ export async function start2d({ calm = false } = {}) {
     g.restore();
 
     // the mouth in screen space, from the frame's own mouth point
-    const m = meta.mouth[fi];
+    const m = meta.mouth[fi] || [cw / 2, ch / 2];
     let mx = (m[0] - cw / 2) * s * face, my = (m[1] - ch / 2) * s;
     const ca = Math.cos(face > 0 ? ang : -ang), sa = Math.sin(face > 0 ? ang : -ang);
     const mouthX = pos.x + mx * ca - my * sa, mouthY = pos.y + mx * sa + my * ca;

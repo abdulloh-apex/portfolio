@@ -1,5 +1,5 @@
 // Where may the dragon fly? Finds the free places on the screen, so that it never stops in front of a text.
-const SEL = '.hero-t h1,.hero-t .lead,.hero-t .go,.hero-b,.split .col,.intro>*,.walk article>*,.cards article.on>div,.step-b,.hint,.wall-t>*,.hub>*,.after>*,.bday>*,.ideas-t>*,.ideas-g>*,footer';
+const SEL = '.film .ln.on,.film .keep.on,.hero-t h1,.hero-t .lead,.hero-t .go,.hero-b,.split .col,.intro>*,.walk article>*,.cards article.on>div,.step-b,.hint,.wall-t>*,.hub>*,.after>*,.bday>*,.ideas-t>*,.ideas-g>*,footer';
 const NX = 28, NY = 16; let rects = [], free = [], last = -1e9, W = 1, H = 1;
 function scan(px) {
   W = innerWidth; H = innerHeight; const small = W < 901; let cover = 0; rects = [];

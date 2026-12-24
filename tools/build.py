@@ -42,6 +42,7 @@ NAV = [('about', 'About'), ('journey', 'Journey'), ('judo', 'Judo'), ('security'
 ALL = ['rift','archery','kart','judo','zone','soccer','obby','mystery','chameleon','chess','hoops','volley','pool','dash','tycoon','slice','snake','penalty','cards','pong','hop','booths','merge','bricks','stack','domino','blocks','vault','word']
 row = lambda l: '<div class="wr">' + ''.join(f'<img src="assets/img/covers/s/{i}.webp" alt="" width="420" height="236" loading="lazy" decoding="async">' for i in l + l) + '</div>'
 WALL = ''.join(row([ALL[(k + j * 4) % 29] for j in range(8)]) for k in range(4)) # every game on a moving wall
+FILM = [('Discipline<br>on the mat', 'r', .15, .34), ('Curiosity<br>in cyber security', 'l', .35, .535), ('29 games,<br>all my own ideas', 'l', .55, .71), ('Step inside', 'c', .735, .895)] # words that come while the camera moves
 ico = lambda i: f'<svg aria-hidden="true"><use href="#i-{i}"/></svg>'; img = lambda i, a='': f'<img src="assets/img/covers/{i}.webp" alt="{a}" width="960" height="540" loading="lazy" decoding="async">'
 stage = lambda s, p='mid', c='': f'<div class="stage {c}" data-scene="{s}" data-p="{p}" style="--poster:url(posters/{s}.webp);--posterm:url(posters/{s}-m.webp)" aria-hidden="true"></div>'
 B = f'''<body>
@@ -49,10 +50,11 @@ B = f'''<body>
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="world" aria-hidden="true"></canvas>
 <header class="bar" id="top"><a class="mark" href="#hero" aria-label="Back to top"><img src="img/logo.png" alt="AD" width="474" height="248"></a>
-<nav aria-label="Main">{''.join(f'<a href="#{i}">{t}</a>' for i, t in NAV)}</nav><button class="menu-b" aria-expanded="false" aria-controls="sheet"><span>Menu</span></button></header>
+<nav aria-label="Main">{''.join(f'<a href="#{i}">{t}</a>' for i, t in NAV)}</nav><button class="sw" data-sound aria-pressed="false" aria-label="Turn the music on"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sw-t">Music</span></button><button class="menu-b" aria-expanded="false" aria-controls="sheet"><span>Menu</span></button><i class="pgs" aria-hidden="true"></i></header>
 <div class="sheet" id="sheet" hidden><nav aria-label="Menu">{''.join(f'<a href="#{i}">{t}</a>' for i, t in NAV)}</nav></div>
+<div class="mo" role="status"><span>Animations are turned off on this device.</span><button onclick="adMotion(true)">Turn them on</button><button class="no" onclick="this.parentElement.hidden=true">Not now</button></div>
 <main id="main">
-<section class="hero" id="hero">{stage('storm', 'pin')}<div class="veil" aria-hidden="true"></div>
+<section class="hero" id="hero">{stage('storm', 'pin')}<div class="film" aria-hidden="true">{''.join(f'<p class="ln {c}" data-a="{a}" data-b="{b}">{t}</p>' for t, c, a, b in FILM)}<b class="keep"></b><span class="cue"><i></i>Scroll</span></div><div class="veil" aria-hidden="true"></div>
 <div class="hero-t"><h1>Abdulloh<br>Dovlatboev</h1><p class="lead">Seventh-grade student, judoka and young builder, learning something new every day.</p><p class="go"><a class="btn" href="#projects">View projects</a><a class="btn alt" href="#connect">Get in touch</a></p></div>
 <div class="hero-b"><button class="medal" data-medal aria-label="Open the medal picture"><img src="assets/img/medal/medal-160.webp" alt="" width="160" height="160"><span><b>2<sup>nd</sup> place</b>Liberty Bell Judo Classic 2026<br>55 kg division</span></button><p>Building a future through discipline on the mat, curiosity in cyber security and code.</p></div></section>
 <section class="split right" id="about">{stage('globe')}<div class="col"><h2>About me</h2><p class="lead">I am a seventh-grade student in Pennsylvania who believes that steady effort, repeated every day, is what turns an unfamiliar place into home.</p>
@@ -89,9 +91,9 @@ B = f'''<body>
 <div class="ideas-wall"><div class="ideas-bar"><span id="ideas-count">Loading ideas</span><div class="ideas-sort" role="group" aria-label="Sort ideas"><button type="button" data-sort="new" aria-pressed="true">Newest</button><button type="button" data-sort="top" aria-pressed="false">Most liked</button></div></div><p class="ideas-owner" hidden>Owner view: you can see emails and delete ideas. Visitors only see names and ideas.</p><ol class="ideas-list" id="ideas-list" aria-live="polite"></ol></div></div></section>
 <section class="split right connect" id="connect">{stage('square')}<div class="col"><h2>Connect with me</h2><p class="lead">Whether you would like to follow my progress, talk about a project or share an opportunity to learn, I would be glad to hear from you.</p><ul class="links">{''.join(f'<li><a href="{u}" {X}>{ico(i)}<span>{n}<b>{h}</b></span>{ico("arrow")}<span class="sr">(opens in a new tab)</span></a></li>' for i, n, h, u in LINK)}</ul></div></section>
 </main>
-<footer><a href="#hero" aria-label="Back to top"><img src="img/logo.png" alt="AD" width="474" height="248"></a><p>&copy; <span data-year>2026</span> Abdulloh Dovlatboev. All rights reserved.</p><p>My birthday: December 28</p><p class="cred">Dragon model by endlessvoidmc, CC BY 4.0, recoloured</p></footer>
+<footer><a href="#hero" aria-label="Back to top"><img src="img/logo.png" alt="AD" width="474" height="248"></a><p>&copy; <span data-year>2026</span> Abdulloh Dovlatboev. All rights reserved.</p><p>My birthday: December 28</p><p class="cred">Dragon model by endlessvoidmc, CC BY 4.0, recoloured. Music made for this site with FluidR3 instruments, CC BY 3.0.</p></footer>
 <dialog class="light"><button aria-label="Close">Close</button><img src="" data-src="assets/img/medal/medal-1200.webp" alt="Silver medal" width="1200" height="1200"><p>2nd Place, Liberty Bell Judo Classic 2026, 55 kg</p></dialog>
-<script type="module" src="assets/v3/app.js?v={V}"></script><script type="module" src="assets/motion/ideas.js?v={V}"></script><script type="module" src="assets/motion/dragon3d.js?v={V}"></script>
+<script type="module" src="assets/v3/app.js?v={V}"></script><script type="module" src="assets/v3/sound.js?v={V}"></script><script type="module" src="assets/motion/ideas.js?v={V}"></script><script type="module" src="assets/motion/dragon3d.js?v={V}"></script>
 </body></html>
 '''
 D = 'Abdulloh Dovlatboev is a seventh-grade student in Pennsylvania, originally from Uzbekistan, who trains judo, studies cyber security and creates browser games and websites.'
@@ -104,7 +106,7 @@ H = f'''<!doctype html>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/icons/favicon-192.png"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:title" content="Abdulloh Dovlatboev"><meta property="og:description" content="Student, judoka and builder. Judo, cyber security and browser games."><meta property="og:image" content="https://abdulloh-apex.github.io/portfolio/assets/img/og.jpg"><meta property="og:url" content="https://abdulloh-apex.github.io/portfolio/"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://abdulloh-apex.github.io/portfolio/">
 
-<link rel="preload" href="assets/v3/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/v3/site.css?v={V}">
+<script>(function(){{var r=document.documentElement,k='ad-motion',v=null;try{{v=localStorage.getItem(k)}}catch(e){{}}var low=matchMedia('(prefers-reduced-motion: reduce)').matches;window.adCalm=v==='off'||(v!=='on'&&low);if(window.adCalm)r.classList.add('calm');window.adMotion=function(on){{try{{localStorage.setItem(k,on?'on':'off');if(on)localStorage.removeItem('ad-dragon-mode')}}catch(e){{}}scrollTo(0,0);location.reload()}}}})()</script><link rel="preload" href="assets/v3/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/v3/site.css?v={V}">
 </head>
 '''
 open(os.path.join(R, 'index.html'), 'w', encoding='utf8').write(H + B)

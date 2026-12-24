@@ -57,7 +57,7 @@ function use2d(reason, remember) {
   import('./dragon2d.js').then((m) => m.start2d({ calm })).catch((e) => log('2D dragon failed to load: ' + e.message));
 }
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = !!window.adCalm;
 const run = async () => {
   let saved = null; try { saved = localStorage.getItem(KEY); } catch {}
   if (forced === '3d') { try { localStorage.removeItem(KEY); } catch {} saved = null; }
