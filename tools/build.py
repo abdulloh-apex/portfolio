@@ -4,6 +4,9 @@ R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); V = str(int(
 HUB = 'https://abdulloh-apex.github.io/ad-games/'; X = 'target="_blank" rel="noopener noreferrer"'
 P = [ # picture, name, kind, address, text, site or game
  ('rift', 'Rift Rush', 'Arena shooter', HUB, 'My most ambitious game: fast-paced arena duels and team battles against other players or bots, with ranked matches for those who seek a genuine challenge.', 0),
+ ('heist', 'Pet Heist', 'Collect and steal', HUB + 'heist/', 'Buy pets from the red carpet, let them earn money, guard your yard and steal the best ones next door.', 0),
+ ('train', 'Last Train', 'Scary escape', HUB + 'train/', 'Walk through a night train to the driver. When the lights flicker, hide before the Conductor comes.', 0),
+ ('slap', 'Crown Slap', 'Slap arena', HUB + 'slap/', 'Giant hands on a small island that falls apart. The more you get slapped, the further you fly.', 0),
  ('archery', 'Bullseye Valley', 'Bow and arrow', HUB + 'archery/', 'Pull the bow, read the wind and hit the gold on four ranges, in a cup, a one minute rush or 24 trick shots.', 0),
  ('chameleon', 'Crown Chameleon', 'Hide and seek', HUB + 'chameleon/', 'Paint your own body to match the wall, hold very still and hope that nobody sees you.', 0),
  ('zone', 'Zone Royale', 'Battle royale', HUB + 'zone/', 'Land on Maple Island with only a pistol, find better weapons and be the last one standing.', 0),
@@ -32,17 +35,17 @@ STEP = [('The beginning', 'Where my story begins', 'I come from Uzbekistan, and 
  ('The mat', "From the kids' team to the professional team", f"I train judo at {YF}. My coach moved me up from the kids' team to the club's professional team, and I went on to earn second place at the Liberty Bell Judo Classic 2026 in the 55 kg division."),
  ('The screen', 'Building games, websites and a channel', 'I started designing my own browser games and websites. I come up with every idea, decide how each one should look and play, and make it. That work grew into my own game hub. I also started a Telegram channel about my life and studies.'),
  ('Most recently', 'The first steps into cyber security', 'Most recently, I began learning cyber security, practising through hands-on challenges and exploring which area of the field fits me best. It is the beginning of what I hope will become my career, and I am approaching it with the same patience and persistence that judo has taught me.')]
-TAG = [('Uzbekistan', 'Where it began'), ('United States', 'Since September 2025'), ('English', 'Improving every day'), ('55 kg', 'Liberty Bell Judo Classic 2026, second place'), ('29 games', 'The AD Games hub'), ('Cyber security', 'Learning by doing')]
+TAG = [('Uzbekistan', 'Where it began'), ('United States', 'Since September 2025'), ('English', 'Improving every day'), ('55 kg', 'Liberty Bell Judo Classic 2026, second place'), ('34 games', 'The AD Games hub'), ('Cyber security', 'Learning by doing')]
 GOAL = [('Every day', 'Speak English with confidence', 'I intend to speak and write English with the same confidence as my native Uzbek. I am improving my English every day, so that practice becomes a habit rather than a choice.'),
  ('On the mat', 'Grow as a judoka', f'Having earned a place on the professional team, I want to keep developing my technique, strength and competitive experience, and to represent {YF} with pride in every tournament I enter.'),
  ('Long term', 'Become a cyber security specialist', 'I plan to build a deep foundation in cyber security, keep completing hands-on challenges and discover which area of the field suits me best, so that I can one day protect the systems people rely on.'),
  ('Always', 'Keep building', 'I will continue conceiving games and websites, refining my craft with every project and deepening my understanding of programming and software design, so that I create work people genuinely enjoy using and returning to.')]
 LINK = [('gmail', 'Email', 'abdulloh.apex@gmail.com', 'mailto:abdulloh.apex@gmail.com'), ('instagram', 'Instagram', '@abdulloh.apex', 'https://www.instagram.com/abdulloh.apex'), ('youtube', 'YouTube', '@abdullohdovlatboev', 'https://www.youtube.com/@abdullohdovlatboev'), ('telegram', 'Telegram', '@Abdulloh_apex', 'https://t.me/Abdulloh_apex'), ('telegram', 'Telegram channel', '@abdulloh_dovlatboev', 'https://t.me/abdulloh_dovlatboev'), ('discord', 'Discord', 'abdulloh.apex', 'https://discord.com/users/1573153257931407382'), ('github', 'GitHub', 'abdulloh-apex', 'https://github.com/abdulloh-apex')]
 NAV = [('about', 'About'), ('journey', 'Journey'), ('judo', 'Judo'), ('security', 'Cyber security'), ('projects', 'Projects'), ('goals', 'Goals'), ('ideas', 'Ideas'), ('connect', 'Contact')]
-ALL = ['rift','archery','kart','judo','zone','soccer','obby','mystery','chameleon','chess','hoops','volley','pool','dash','tycoon','slice','snake','penalty','cards','pong','hop','booths','merge','bricks','stack','domino','blocks','vault','word']
+ALL = ['rift','heist','train','slap','archery','kart','judo','zone','soccer','obby','mystery','chameleon','chess','hoops','volley','pool','dash','tycoon','slice','snake','penalty','cards','pong','hop','booths','merge','bricks','stack','domino','blocks','vault','word','bee','sleigh']
 row = lambda l: '<div class="wr">' + ''.join(f'<img src="assets/img/covers/s/{i}.webp" alt="" width="420" height="236" loading="lazy" decoding="async">' for i in l + l) + '</div>'
-WALL = ''.join(row([ALL[(k + j * 4) % 29] for j in range(8)]) for k in range(4)) # every game on a moving wall
-FILM = [('Discipline<br>on the mat', 'r', .15, .34), ('Curiosity<br>in cyber security', 'l', .35, .535), ('29 games,<br>all my own ideas', 'l', .55, .71), ('Step inside', 'c', .735, .895)] # words that come while the camera moves
+WALL = ''.join(row([ALL[(k + j * 4) % 34] for j in range(9)]) for k in range(4)) # every game on a moving wall
+FILM = [('Discipline<br>on the mat', 'r', .15, .34), ('Curiosity<br>in cyber security', 'l', .35, .535), ('34 games,<br>all my own ideas', 'l', .55, .71), ('Step inside', 'c', .735, .895)] # words that come while the camera moves
 ico = lambda i: f'<svg aria-hidden="true"><use href="#i-{i}"/></svg>'; img = lambda i, a='': f'<img src="assets/img/covers/{i}.webp" alt="{a}" width="960" height="540" loading="lazy" decoding="async">'
 stage = lambda s, p='mid', c='': f'<div class="stage {c}" data-scene="{s}" data-p="{p}" style="--poster:url(posters/{s}.webp);--posterm:url(posters/{s}-m.webp)" aria-hidden="true"></div>'
 B = f'''<body>
@@ -50,7 +53,7 @@ B = f'''<body>
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="world" aria-hidden="true"></canvas>
 <header class="bar" id="top"><a class="mark" href="#hero" aria-label="Back to top"><img src="img/logo.png" alt="AD" width="474" height="248"></a>
-<nav aria-label="Main">{''.join(f'<a href="#{i}">{t}</a>' for i, t in NAV)}</nav><button class="sw" data-sound aria-pressed="false" aria-label="Turn the music on"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sw-t">Music</span></button><button class="menu-b" aria-expanded="false" aria-controls="sheet"><span>Menu</span></button><i class="pgs" aria-hidden="true"></i></header>
+<nav aria-label="Main">{''.join(f'<a href="#{i}">{t}</a>' for i, t in NAV)}</nav><button class="sw" data-sound aria-pressed="false" aria-label="Turn the music on"><span class="wv" aria-hidden="true"><svg viewBox="0 0 48 24"><path d="M0 12q4-14 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0"/></svg></span><span class="sw-t">Music off</span></button><button class="menu-b" aria-expanded="false" aria-controls="sheet"><span>Menu</span></button><i class="pgs" aria-hidden="true"></i></header>
 <div class="sheet" id="sheet" hidden><nav aria-label="Menu">{''.join(f'<a href="#{i}">{t}</a>' for i, t in NAV)}</nav></div>
 <div class="mo" role="status"><span>Animations are turned off on this device.</span><button onclick="adMotion(true)">Turn them on</button><button class="no" onclick="this.parentElement.hidden=true">Not now</button></div>
 <main id="main">

@@ -56,3 +56,5 @@ const still = /[?&]still/.test(location.search); (async () => {
     n++; if (S.lazy && n % 3 === 0) r.shadowMap.needsUpdate = true; if (now - t0 > 1200) { const fps = n * 1000 / (now - t0); n = 0; t0 = now; { const lazy = vis.length && fps < 34 && q >= steps.length - 2; if (lazy && !still) { r.shadowMap.autoUpdate = false; S.lazy = 1; W.slow(true); } } if (wait > 0) wait--; else if (vis.length && fps < 42 && q < steps.length - 1 && !still) { q++; size(); wait = 1; } } };
   if (still) { window.__pf = { frame, boxes, make: async () => { for (const b of boxes) if (b.el.offsetHeight) await make(b); }, set t(v) { t = v; } }; return; } const loop = (now) => { frame(now); requestAnimationFrame(loop); }; requestAnimationFrame(loop); window.dispatchEvent(new Event('world-ready'));
 })();
+// the lamp in the buttons follows the pointer
+addEventListener('pointermove', (e) => { const b = e.target.closest?.('.btn'); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px'); b.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px'); }, { passive: true });

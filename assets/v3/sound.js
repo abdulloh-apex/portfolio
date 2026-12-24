@@ -1,7 +1,7 @@
 // Music and sounds. Off until you press the button; the choice is remembered.
 // "Night sea" was composed for this site. The sea, rain and thunder are made here from noise.
 const KEY = 'ad-sound', SRC = new URL('../audio/night-sea.m4a', import.meta.url).href, LOOP = 90.8108, btns = [...document.querySelectorAll('[data-sound]')]; let want = false, ctx, out, mus, sea, rain, src, loading, off = 0; try { want = localStorage.getItem(KEY) === 'on'; } catch {}
-const show = () => btns.forEach((b) => { b.setAttribute('aria-pressed', String(want)); b.setAttribute('aria-label', want ? 'Turn the music off' : 'Turn the music on'); });
+const show = () => btns.forEach((b) => { b.setAttribute('aria-pressed', String(want)); b.setAttribute('aria-label', want ? 'Turn the music off' : 'Turn the music on'); const t = b.querySelector('.sw-t'); if (t) t.textContent = want ? 'Music on' : 'Music off'; });
 const noise = (s) => { const n = ctx.sampleRate * s, b = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; l = (l + 0.02 * w) / 1.02; d[i] = l * 3.2 * 0.7 + w * 0.12; } } return b; };
 function start() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; if (ctx) return void ctx.resume(); ctx = new AC(); out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); mus = ctx.createGain(); mus.gain.value = 0.55; mus.connect(out); sea = ctx.createGain(); sea.gain.value = 0; sea.connect(out); rain = ctx.createGain(); rain.gain.value = 0; rain.connect(out);
